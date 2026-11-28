@@ -122,6 +122,7 @@ public interface WikiConstants {
 
     public static final String ID_ANCESTOR = "ancestor";
     public static final String ID_ANCESTORS = "ancestors";
+    public static final String ID_EMBEDDED = "embedded";
     public static final String ID_CHILD= "child";
     public static final String ID_CHILDREN = "children";    
     public static final String ID_GRANDCHILD = "grandchild";
@@ -144,6 +145,7 @@ public interface WikiConstants {
     public static final String PREFIX_ALIAS= "alias:";
     public static final String PREFIX_ANCESTOR = ID_ANCESTOR+":";
     public static final String PREFIX_ANCESTORS= ID_ANCESTORS+":";
+    public static final String PREFIX_EMBEDDED = ID_EMBEDDED+":";    
     public static final String PREFIX_ASCENDING = "ascending:";
     public static final String PREFIX_CHILD= ID_CHILD+":";
     public static final String PREFIX_CHILDREN= ID_CHILDREN+":";
