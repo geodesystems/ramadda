@@ -33,7 +33,6 @@ import org.apache.poi.ss.util.CellRangeAddress;
 public abstract  class DataSink extends Processor implements SeesvPlugin {
 
     public static class ToJson extends Processor {
-        private Row headerRow;
 	String objCol;
 	int objIndex=-1;
         /**
@@ -94,7 +93,6 @@ public abstract  class DataSink extends Processor implements SeesvPlugin {
     }
 
     public static class Write extends Processor {
-        private Row headerRow;
 	private String fileNameTemplate;
 	private  String contentTemplate;
 	private Seesv seesv;
