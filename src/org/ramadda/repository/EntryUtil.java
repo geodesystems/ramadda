@@ -1138,8 +1138,11 @@ public class EntryUtil extends RepositoryManager {
     }
 
     public static List<String> extractIDs(String input) {
-	return Utils.extractPatterns(input,
-				     "\\b([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\\b");
+	List<String> ids =  Utils.extractPatterns(input,
+						  "\\b([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\\b");
+
+	ids.addAll(Utils.extractPatterns(input, "\\bentry\\s*=\\s*\"?([^\\s\"'{}]+)\"?"));
+	return ids;
     }
 
 }
