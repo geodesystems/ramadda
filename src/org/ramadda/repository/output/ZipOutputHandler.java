@@ -525,27 +525,7 @@ public class ZipOutputHandler extends OutputHandler {
             }
 
 	    if(forExport && deep) {
-		List<Entry> deepEntries = new ArrayList<Entry>();
-		if(entry.getTypeHandler().getTypeProperty("convertidsinfile", false)) {
-		    try {
-			String json = getStorageManager().readEntry(entry);
-			deepEntries.addAll(getEntryManager().getEntries(request, getEntryUtil().extractIDs(json),seenEntry));
-		    } catch(Exception exc) {
-			getLogManager().logError("reading deep entries from imdv:" + entry,exc);
-		    }
-		}
-		List<Column> columns = entry.getTypeHandler().getColumnsThatContainIds();
-		if(columns!=null) {
-		    for(Column column: columns) {
-			String value= (String) column.getValue(request, entry);
-			if(value!=null) {
-			    deepEntries.addAll(getEntryManager().getEntries(request, getEntryUtil().extractIDs(value),seenEntry));
-			}
-		    }
-		}
-		//call this so we pick wiki page entries
-		String desc = entry.getTypeHandler().getEntryText(entry);
-		deepEntries.addAll(getEntryManager().getEntries(request, getEntryUtil().extractIDs(desc),seenEntry));
+		List<Entry> deepEntries = getEntryManager().getDeepEntries(request, entry, seenEntry);
 		if(deepEntries.size()>0) {
 		    String path = entry.getName();
 		    if (prefix.length() > 0) {
