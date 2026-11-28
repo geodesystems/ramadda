@@ -2419,10 +2419,25 @@ public abstract class Converter extends Processor {
 
     }
 
+    private static class PatternHolder {
+	String pattern;
+	String value;
+	Pattern compiled;
+	boolean containsMacros;
+	PatternHolder(String pattern,	String value,boolean isRegexp) {
+	    this.pattern = pattern;
+	    this.value = value;
+	    if(isRegexp) {
+		compiled = Pattern.compile(this.pattern);
+	    }
+	    containsMacros = value.indexOf("${")>=0;
+	}
+    }
+
     public static class Changer extends Converter {
 
         boolean isRegex;
-        List<String[]> patterns = new ArrayList<String[]>();
+        List<PatternHolder> patterns = new ArrayList<PatternHolder>();
 
         public Changer(TextReader ctx, List<String> cols, String pattern,
                        String value) {
@@ -2442,8 +2457,7 @@ public abstract class Converter extends Processor {
 		String convertedPattern = Utils.convertPattern(pattern);
                 this.isRegex = StringUtil.containsRegExp(convertedPattern);
 		//		System.err.println("orig:" + pattern +" converted:" + convertedPattern+" isReg:" + this.isRegex );
-                patterns.add(new String[] { convertedPattern,
-					    value });
+                patterns.add(new PatternHolder(convertedPattern,   value,this.isRegex));
             }
         }
 
@@ -2464,10 +2478,10 @@ public abstract class Converter extends Processor {
                     toks = Utils.splitUpTo(line, ",", 2);
                 }
                 String pattern = toks.get(0);
-                patterns.add(new String[] { Utils.convertPattern(pattern),
-					    (toks.size() > 1)
-					    ? toks.get(1)
-					    : "" });
+                patterns.add(new PatternHolder(Utils.convertPattern(pattern),
+					       (toks.size() > 1)
+					       ? toks.get(1)
+					       : "" ,this.isRegex));
                 //              System.out.println(Utils.convertPattern(pattern));
             }
 
@@ -2484,23 +2498,28 @@ public abstract class Converter extends Processor {
 
         String change(TextReader ctx, Row row, String s) {
             String os = s;
-            for (String[] tuple : patterns) {
-                String pattern = tuple[0];
-                String value   = tuple[1];
-		value = replaceMacros(value,headerRow,row);
-
-
+            for (PatternHolder holder : patterns) {
+                String pattern = holder.pattern;
+                String value   = holder.value;
+		if(holder.containsMacros) {
+		    value = replaceMacros(value,headerRow,row);
+		}
                 if (pattern.startsWith("one:")) {
                     pattern = pattern.substring(4);
                     s       = s.replaceFirst(pattern, value);
                 } else {
-		    String tmp;
+		    String tmp="";
 		    if(isRegex) {
-			tmp = s.replaceAll(pattern, value);
+			if(holder.compiled!=null) {
+			    tmp = holder.compiled.matcher(s).replaceAll(value);
+			} else {
+			    tmp = s.replaceAll(pattern, value);
+			}
+			//System.err.println(rowCnt + " V:" + value +" string:" + s +" to:" + tmp);
 		    } else {
 			tmp = s.replace(pattern, value);
 		    }
-		    //		    System.out.println(rowCnt + " V:" + value +" string:" + s +" to:" + tmp);
+
 		    s = tmp;
                 }
                 //              System.out.println("\tchange:" + s);
@@ -2529,7 +2548,7 @@ public abstract class Converter extends Processor {
                 int index = idx.intValue();
                 if ((index >= 0) && (index < row.size())) {
                     String s = row.getString(index).trim();
-                    s = change(ctx, row, s);
+		    s = change(ctx, row, s);
                     row.set(index, s);
                 }
             }
