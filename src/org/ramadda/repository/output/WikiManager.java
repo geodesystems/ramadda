@@ -7853,6 +7853,15 @@ public class WikiManager extends RepositoryManager
                 continue;
             }
 
+
+	    if((select = matches.call(entryId,ID_EMBEDDED,PREFIX_EMBEDDED))!=null) { 
+		List<Entry> deepEntries = getEntryManager().getDeepEntries(initRequest, select.getEntry(), null);
+                entries.addAll(deepEntries);
+		continue;
+            }
+
+
+
 	    if((select = matches.call(entryId,ID_SIBLINGS,PREFIX_SIBLINGS))!=null) { 
                 Entry parent = getEntryManager().getEntry(initRequest,
 							  select.getEntry().getParentEntryId());
@@ -8658,10 +8667,9 @@ public class WikiManager extends RepositoryManager
         StringBuilder help        = new StringBuilder();
         StringBuilder etc        = new StringBuilder();	
 
-        StringBuilder tags1  = new StringBuilder();
-        StringBuilder tags2 = new StringBuilder();
-        StringBuilder tags3 = new StringBuilder();
-        StringBuilder tags4 = new StringBuilder();	
+	List<StringBuilder> tags = new ArrayList<StringBuilder>();
+	StringBuilder theTag=null;
+
 
 	final String[]currentHeader = new String[]{""};
 	Utils.UniFunction<String,String> hdr = (title)->{
@@ -8688,7 +8696,8 @@ public class WikiManager extends RepositoryManager
 				new NamedValue("linkAttributes", buttonClass));
 	};
 
-        Utils.appendAll(tags1,
+	tags.add(theTag=new StringBuilder());
+        Utils.appendAll(theTag,
 			hdr.call("Layout:"),
 			l2.call("Section", "Section wrapper. use +section-map for a map bg\nimg:section.png",
 				plus("section title={{name}}"),
@@ -8703,7 +8712,12 @@ public class WikiManager extends RepositoryManager
 			l2.call( "Left-right", "2 column table aligned left and right",
 				 "+leftright\\n+left\\n-left\\n+right\\n-right\\n", "-leftright"),
 			l2.call( "Left-middle-right", "3 column table aligned left,center and right",
-				 "+leftmiddleright\\n+left\\n-left\\n+middle\\n-middle\\n+right\\n-right\\n", "-leftmiddleright"),
+				 "+leftmiddleright\\n+left\\n-left\\n+middle\\n-middle\\n+right\\n-right\\n", "-leftmiddleright"));
+
+
+	tags.add(theTag=new StringBuilder());
+        Utils.appendAll(theTag,
+			hdr.call("Panels"),
 			l2.call( "Tabs", "Make tabs\nimg:tabs.png",
 				 "+tabs \\n+tab tab title\\n", "-tab\\n-tabs\\n"),
 			l2.call( "Accordion", "Accordion layout\nimg:accordion.png",
@@ -8724,7 +8738,8 @@ public class WikiManager extends RepositoryManager
 			l2.call( "IFrame", "Iframe",":iframe URL  height=\"600px\" class=\"ramadda-iframe-progress\" #style=\"\" ", "")
 			); 
 
-        Utils.appendAll(tags2,
+	tags.add(theTag=new StringBuilder());
+        Utils.appendAll(theTag,
 			hdr.call("Format:"),
 			l2.call( "Bulleted list", "Bullet list. One per line","* bullet 1\\n* bullet 2\\n** 2 level\\n", ""),
 			l2.call( "Checkbox list", "Checkbox list. One per line","*+ on bullet 1\\n*- off bullet 2\\n**- 2 level\\n", ""),
@@ -8737,7 +8752,11 @@ public class WikiManager extends RepositoryManager
 			l2.call("Horizontal layout", "",
 				plus("hbox"), minus("hbox")),
 			l2.call("Inset", "top/left/bottom/right spacing",
-				plus("inset space=10px"), minus("inset")),
+				plus("inset space=10px"), minus("inset")));
+
+	tags.add(theTag=new StringBuilder());
+        Utils.appendAll(theTag,
+			hdr.call("Interactive"),
 			l2.call("Popup", "Popup link\nimg:popup.png",
 				"+popup link=_qt_Link_qt_ icon=_qt_fa-solid fa-arrow-right-from-bracket_qt_ title=_qt_Title_qt_ header=true draggable=true decorate=true sticky=true animate=false\\n\\n", "-popup"),
 			l.call("Menu",
@@ -8757,7 +8776,8 @@ public class WikiManager extends RepositoryManager
 				minus("draggable")));
 
 
-        Utils.appendAll(tags3,
+	tags.add(theTag=new StringBuilder());
+        Utils.appendAll(theTag,
 			hdr.call("Callouts:"),			
 			l2.call( "Note", "A centered text note\nimg:note.png",
 				 plus("note"), minus("note")),
@@ -8774,25 +8794,17 @@ public class WikiManager extends RepositoryManager
                         l2.call( "Callout warning", "Callout box\nimg:calloutwarning.png",
 				 plus("callout-warning"), minus("callout-warning")),
                         l2.call( "Text Balloon", "Text balloon with avatar\nimg:balloon.png",
-				 plus("balloon-left"), minus("balloon-left")),
-			hdr.call("Translation:"),
-			l2.call( "Language block","Language block",
-				 plus("lang en|es|fr"), minus("lang")),
-			l2.call( "Set the language","Set the language for a page",
-				 ":setlang en|es|fr", ""),
-			l2.call( "Language switcher","Add language switching widget",
-				 ":langswitcher en,es,fr", ""),
-			l2.call( "Disable translation","Turn off language translations",
-				 ":langdisabled", "")
+				 plus("balloon-left"), minus("balloon-left"))
 			);
 
-        Utils.appendAll(tags4,
+
+	tags.add(theTag=new StringBuilder());
+        Utils.appendAll(theTag,
 			hdr.call("Miscellany:"),
 			l2.call( "Property", "Name value properties",
 				 "{{property name=value", "}}"),
 
-			l.call("If block", 
-			       plus("if"),minus("if")),
+
 			l.call("Navigation left",
 			       ":navleft leftStyle=_qt_width:250px;_qt_ rightStyle=_qt__qt_  maxLevel=_qt_4_qt_", ""),
 			l.call("Navigation top",
@@ -8800,9 +8812,9 @@ public class WikiManager extends RepositoryManager
 			l.call("Navigation popup", ":navpopup align=right|left  maxLevel=_qt__qt_", ""),	    
 			l.call("Prev arrow", "{{prev position=relative|fixed decorate=false iconSize=32 sort=name,entryorder sortAscending=true style=_qt_left:250px;_qt_  showName=false}}", ""),
 			l.call("Next arrow", "{{next position=relative|fixed decorate=false iconSize=32 sort=name,entryorder sortAscending=true style=_dq_  showName=false}}", ""),
-			l.call("Absolute", 
+			l2.call("Absolute", "Make an absolutely positioned div",
 			       plus("absolute top= bottom= left= right="),minus("absolute")),
-			l.call("Relative", 
+			l2.call("Relative", "Make a relative div for fixed layout of children",
 			       plus("relative"),minus("relative")),
 			l2.call("User note field","Make a user input field",
 				":user-note rows=1 size=60 #id=\"some id\" #placeholder=\"some label\" #buttons=true\\n",""),
@@ -8814,40 +8826,12 @@ public class WikiManager extends RepositoryManager
 			);			
 
 
-        StringBuilder misc1 = new StringBuilder();
-        StringBuilder misc2 = new StringBuilder();
-        StringBuilder misc3 = new StringBuilder();
-	Utils.appendAll(misc3,
-			hdr.call("Templates"),
-			l.call( "Macro", ":macro name value\\n${name}\\n", ""),
-			l.call( "Template",
-				plus("template template_name\\n... ${var1} ... ${var2}"), minus("template")),
-			l.call( "Apply template",
-				plus("apply template_name\\n:var var1 Some value\\n+var var2\\nSome other value\\n...\\n-var"),
-				minus("apply")),
-			l.call( "Template inline", ":apply template_name var1=\"some value\" var2=\"Some other value\"", ""),
-			hdr.call("Language"),
-			l2.call("Language Block", "Show/hide block based on user's language preference",
-				plus("lang one of es en fr etc."), minus("lang")),
-			l2.call("Language Switcher", "Add a widget to switch languages",":langswitcher en,es,fr, etc.\\n", ""),
-			l2.call("Set Language", "Set the language of the page",":setlanguage es\\n", ""),
+	List<StringBuilder> miscList = new ArrayList<StringBuilder>();
+        StringBuilder misc;
 
-
-			hdr.call("Effects"),
-			l2.call("Reload", "Reload the page after some time",
-				"\\n:reload seconds=30 showCheckbox=true showLabel=true", ""),			
-			l.call( "Page search", ":pagesearch ", ""),
-			l2.call("Draft", "Show a 'Draft' background",
-				plus("draft"), minus("draft")),
-
-			l2.call("After", "Fade in a block of content after some time",
-				plus("after pause=0 afterFade=5000"), minus("after")),
-			l2.call("Odometer", "Show a spinning counter",
-				"{{odometer initCount=0 count=100 immediate=true pause=1000}}", "")
-			);
-
-
-        Utils.appendAll(misc1,
+	miscList.add(misc=new StringBuilder());
+        Utils.appendAll(misc,
+			hdr.call("Headings"),
 			l.call( "Title", ":title {{name link=true}}", ""),
 			l2.call( "Heading", "A heading. Is added to any :navtop's",
 				 ":heading your heading", ""),
@@ -8860,8 +8844,9 @@ public class WikiManager extends RepositoryManager
 			l.call( "Heading-1", ":h1 your heading", ""),
 			l.call( "Heading-2", ":h2 your heading", ""),
 			l.call( "Heading-3", ":h3 your heading", ""),	    
-			l.call("Horizontal line", "\\n----\\n", ""),
-
+			l.call("Horizontal line", "\\n----\\n", ""));
+	miscList.add(misc=new StringBuilder());
+	Utils.appendAll(misc,	
 			hdr.call("Text"),
 			l.call("Break", ":br", ""),
 			l.call("Paragraph", ":p", ""),
@@ -8869,7 +8854,8 @@ public class WikiManager extends RepositoryManager
 			l.call("Bold text", "_squote__squote__squote_", "_squote__squote__squote_"),
 			l.call("Italic text", "_squote__squote_", "_squote__squote_"),
 			l2.call("FA icon","Font Awesome icon","{{fa icon=\"fas fa-cog\" style=\"\"}}",""));
-        Utils.appendAll(misc2,
+	miscList.add(misc=new StringBuilder());
+        Utils.appendAll(misc,
 			hdr.call("Links"),
 			l2.call("Internal link", "Link to another entry","[[id|link text", "]]"),
 			l2.call("Internal link out", "Link to another entry in a new tab","[[id|&lt;target&gt;link text", "]]"),			
@@ -8878,8 +8864,9 @@ public class WikiManager extends RepositoryManager
 				"[&lt;target&gt;http://www.example.com link title", "]"),			
 			l2.call("Button", "Add a button with a URL",":button url label", ""),
 			l2.call("Embed YT, etc.","Embed content from YouTube, Wikipedia, etc",
-				"@(youtube URL, wikipedia, etc, URL #width=600 #height=800)",""),
-
+				"@(youtube URL, wikipedia, etc, URL #width=600 #height=800)",""));
+	miscList.add(misc=new StringBuilder());
+        Utils.appendAll(misc,	
 			hdr.call("Code"),
 			l2.call( "Javascript", "Include Javascript",
 				 plus("javascript"), minus("javascript")),
@@ -8894,8 +8881,49 @@ public class WikiManager extends RepositoryManager
 			l.call( "Format Javascript", "``` javascript\\n\\n", "```"),
 			l.call( "LaTeX", "``` latex\\n\\n", "```"));
 
+	miscList.add(misc=new StringBuilder());
+	Utils.appendAll(misc,
+			hdr.call("Effects"),
+			l.call("If block", 
+			       plus("if"),minus("if")),
+			l2.call("Reload", "Reload the page after some time",
+				"\\n:reload seconds=30 showCheckbox=true showLabel=true", ""),			
+			l.call( "Page search", ":pagesearch ", ""),
+			l2.call("Draft", "Show a 'Draft' background",
+				plus("draft"), minus("draft")),
+
+			l2.call("After", "Fade in a block of content after some time",
+				plus("after pause=0 afterFade=5000"), minus("after")),
+			l2.call("Odometer", "Show a spinning counter",
+				"{{odometer initCount=0 count=100 immediate=true pause=1000}}", "")
+			);
+
+	miscList.add(misc=new StringBuilder());
+	Utils.appendAll(misc,
+			hdr.call("Templates"),
+			l.call( "Macro", ":macro name value\\n${name}\\n", ""),
+			l.call( "Template",
+				plus("template template_name\\n... ${var1} ... ${var2}"), minus("template")),
+			l.call( "Apply template",
+				plus("apply template_name\\n:var var1 Some value\\n+var var2\\nSome other value\\n...\\n-var"),
+				minus("apply")),
+			l.call( "Template inline", ":apply template_name var1=\"some value\" var2=\"Some other value\"", ""),
+
+			hdr.call("Translation:"),
+			l2.call( "Language block","Language block",
+				 plus("lang en|es|fr"), minus("lang")),
+			l2.call( "Set the language","Set the language for a page",
+				 ":setlang en|es|fr", ""),
+			l2.call( "Language switcher","Add language switching widget",
+				 ":langswitcher en,es,fr", ""),
+			l2.call( "Disable translation","Turn off language translations",	
+				 ":langdisabled", ""));
+
+
+
+
         wikiMenuTagsButton = makeMenuButton("Tags",
-					    HU.span(HU.hbox(misc1, misc2,misc3),
+					    HU.span(HU.hboxList(miscList),
 						    HU.attrs("data-title","Tags",
 							     ATTR_CLASS,"wiki-menubar-tags")),
 					    true);
@@ -8984,7 +9012,8 @@ public class WikiManager extends RepositoryManager
 	help.append(HU.hbox(help1,HU.insetDiv(help2,0,10,0,10),help3));
         wikiMenuHelpButton = makeMenuButton("Help", help.toString(),false,false,true);
         wikiMenuFormattingButton = makeMenuButton("Formatting",
-						  HU.span(HU.hbox(tags1, tags2,tags3,tags4),
+						  //						  HU.span(HU.hbox(tags1, tags2,tags3,tags4),
+						  HU.span(HU.hboxList(tags),
 							  HU.attrs("data-title","Formatting",
 								   ATTR_CLASS,"wiki-menubar-tags")),true,true);
 
@@ -9104,7 +9133,7 @@ public class WikiManager extends RepositoryManager
 	    buttons.append(popup);
         }
 
-        Utils.appendAll(buttons, importEntry.toString(), displaysButton,  fieldLink.toString());
+        Utils.appendAll(buttons, displaysButton, importEntry.toString(),   fieldLink.toString());
 
         if (entry != null) {
             entry.getTypeHandler().addToWikiToolbar(request, entry, buttons,
