@@ -284,6 +284,16 @@ public class HtmlUtils implements HtmlUtilsConstants {
 
         return sb.toString();
     }
+    public static String hboxList(List items) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("<table><tr valign=top>");
+        for (Object s : items) {
+            sb.append("<td>" + s + "</td>");
+        }
+        sb.append("</tr></table>");
+
+        return sb.toString();
+    }    
 
     public static void br(Appendable sb) throws Exception {
         sb.append("<br>");
