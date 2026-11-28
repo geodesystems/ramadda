@@ -2235,7 +2235,8 @@ WikiEditor.prototype = {
 			      ATTR_CLASS,CLASS_CLICKABLE,
 			      ATTR_ID,this.domId(ID_EXPAND_WIKI_MENU)], 
 			     HU.getIconImage("fas fa-maximize"));
-	let header = HU.input('','',[ATTR_PLACEHOLDER,'Search',
+	let header = HU.input('','',[ATTR_CLASS,'ramadda-pagesearch-input',
+				     ATTR_PLACEHOLDER,'Search',
 				     ATTR_ID,this.domId('displaysearch'),
 				     ATTR_WIDTH,10])+
 	    HU.space(2) + expand;
@@ -2299,7 +2300,7 @@ WikiEditor.prototype = {
 			links.each(function() {
 			    let click = $(this).attr('onclick');
 			    cnt++;
-			    if(cnt>3) {
+			    if(cnt>4) {
 				cnt=1;
 				inner+=HU.close(TAG_TR)+HU.open(TAG_TR,[ATTR_VALIGN,ALIGN_TOP]);
 			    }
@@ -2311,7 +2312,7 @@ WikiEditor.prototype = {
 					  ['data-category',cat,
 					   ATTR_ONCLICK,click,
 					   ATTR_CLASS,HU.classes(CLASS_HOVERABLE,'wiki-editor-popup-link'),
-					   ATTR_WIDTH,HU.perc(33),
+					   ATTR_WIDTH,HU.perc(25),
 					   ATTR_STYLE,HU.css(CSS_BORDER,CSS_BASIC_BORDER,
 							     CSS_MARGIN,HU.px(6),
 							     CSS_PADDING,HU.px(4))],div);
@@ -2331,7 +2332,7 @@ WikiEditor.prototype = {
 						    CSS_MAX_WIDTH,HU.px(700),CSS_OVERFLOW_X,OVERFLOW_AUTO)],
 				 exDiv);
 		    let ex = $(exDiv).appendTo(_this.jq(ID_EXPANDED_WIKI_MENU));
-		    ex.find(TAG_IMG).attr(ATTR_WIDTH,HU.px(200));
+		    ex.find(TAG_IMG).attr(ATTR_WIDTH,HU.px(200)).css(CSS_MAX_WIDTH,HU.perc(100));
 		}
 		expanded = !expanded;
 		if(expanded) {
