@@ -96,12 +96,12 @@ public class SeesvOperator {
     }
 
     public String replaceMacros(String v, Row header, Row row) {
+	List<String> ids = header.getIds();
 	for(int j=0;j<row.size();j++) {
 	    String value = row.getString(j);
-	    if(j<header.size()) {
-		String id = Utils.makeID(header.getString(j));
+	    if(j<ids.size()) {
+		String id = ids.get(j);
 		v = v.replace("${" + id+"}", value);
-		v = v.replace("${" + header.getString(j)+"}", value);
 	    }
 	    v = v.replace("${" + j+"}", value);
 	    v = v.replace("${column_index}", ""+j);
