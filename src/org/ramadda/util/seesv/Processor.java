@@ -465,7 +465,6 @@ public abstract class Processor extends SeesvOperator {
     }
 
     public static class UnitRow extends Processor {
-	Row headerRow;
 	Row unitRow;	
 
         public UnitRow() {
@@ -1175,9 +1174,6 @@ public abstract class Processor extends SeesvOperator {
     }
 
     public static class Exec extends Processor {
-
-	Row header;
-
 	List<String> commands;
 
         public Exec(Seesv seesv, TextReader ctx, String id,
@@ -1199,13 +1195,13 @@ public abstract class Processor extends SeesvOperator {
         public Row processRow(TextReader ctx, Row row) throws Exception {
 	    List<String> args = new ArrayList<String>(commands);
             try {
-		if(header==null) {
-		    header = row;
-		    header.add("Result");
-		    return header;
+		if(headerRow==null) {
+		    headerRow = row;
+		    headerRow.add("Result");
+		    return headerRow;
 		}
 		for(int i=1;i<args.size();i++) {
-		    String v = replaceMacros(args.get(i),header,row);
+		    String v = replaceMacros(args.get(i),headerRow,row);
 		    args.set(i,v);
 		}
                 ProcessBuilder pb = new ProcessBuilder(args);
@@ -1235,7 +1231,6 @@ public abstract class Processor extends SeesvOperator {
         private boolean addPointHeader = false;
         private boolean trim = false;
         private String commentChar;
-        private Row headerRow;
 
         public Printer() {
 	}
@@ -2684,25 +2679,15 @@ public abstract class Processor extends SeesvOperator {
     public static class FuzzyJoiner extends Processor {
 
         private JaroWinklerDistance distance = new JaroWinklerDistance();
-
         private int threshold = 85;
-
         private String dflt;
-
         private List<String> keys1;
-
         private List<Integer> keys2Indices;
-
-        private List<String> values1;
-
+	private List<String> values1;
         private List<String> keys2;
-
         private List<KeyRow> rows;
-
-        private Row headerRow1;
-
         private List<Integer> values1Indices;
-
+        private Row headerRow1;
         private Row headerRow2;
 
         public FuzzyJoiner(TextReader ctx, int threshold, List<String> keys1,
