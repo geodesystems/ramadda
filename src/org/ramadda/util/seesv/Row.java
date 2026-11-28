@@ -34,9 +34,12 @@ public class Row {
 
     private List values;
 
+    private List<String> ids;
+    
     private Date dateForSort;
 
     private Row unitRow;
+
 
     public Row() {
         values = new ArrayList();
@@ -57,8 +60,20 @@ public class Row {
         }
     }
 
+
     public int getId() {
         return id;
+    }
+
+    public List<String> getIds() {
+	if(ids==null) {
+	    ids = new ArrayList<String>();
+	    for(int i=0;i<size();i++) {
+		String value = getString(i);
+		ids.add(Utils.makeID(value));
+	    }
+	}
+	return ids;
     }
 
     /**
