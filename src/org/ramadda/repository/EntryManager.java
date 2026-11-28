@@ -5885,6 +5885,34 @@ public class EntryManager extends RepositoryManager {
 							   maxSize,excludes);
     }
 
+    public List<Entry> getDeepEntries(Request request, Entry entry,HashSet<String>seenEntry) throws Exception {
+	List<Entry> deepEntries = new ArrayList<Entry>();
+	if(entry==null) return deepEntries;
+	if(seenEntry==null) seenEntry = new HashSet<String>();	
+	if(entry.getTypeHandler().getTypeProperty("convertidsinfile", false)) {
+	    try {
+		String json = getStorageManager().readEntry(entry);
+		deepEntries.addAll(getEntryManager().getEntries(request, getEntryUtil().extractIDs(json),seenEntry));
+	    } catch(Exception exc) {
+		getLogManager().logError("reading deep entries from imdv:" + entry,exc);
+	    }
+	}
+	List<Column> columns = entry.getTypeHandler().getColumnsThatContainIds();
+	if(columns!=null) {
+	    for(Column column: columns) {
+		String value= (String) column.getValue(request, entry);
+		if(value!=null) {
+		    deepEntries.addAll(getEntryManager().getEntries(request, getEntryUtil().extractIDs(value),seenEntry));
+		}
+	    }
+	}
+	//call this so we pick wiki page entries
+	String desc = entry.getTypeHandler().getEntryText(entry);
+	deepEntries.addAll(getEntryManager().getEntries(request, getEntryUtil().extractIDs(desc),seenEntry));
+	return deepEntries;
+    }
+
+
     public Result processEntryImport(Request request) throws Exception {
         Entry group = findGroup(request);
         if ( !getAccessManager().canDoNew(request, group)) {
