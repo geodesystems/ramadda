@@ -415,25 +415,27 @@ public class MetadataType extends MetadataTypeBase implements Comparable {
 	    //not now	    copies=3;
 	}
 
-	for(int version=0;true;version++) {
-	    if(version>50) {
-		throw new IllegalStateException("Too many iterations creating metadata");
-	    }
+	/*for(int version=0;true;version++) {
+	    if(version>50) {throw new IllegalStateException("Too many iterations creating metadata"); }
+	*/
+	int version = 0;
 	    Metadata metadata = new Metadata(id, entry.getId(), this, inherited);
 	    for (MetadataElement element : getChildren()) {
 		String value = element.handleForm(request, entry, metadata,
 						  oldMetadata, suffix, version);
 		metadata.setAttr(element.getIndex(), value);
 	    }
+	    /*
 	    //for now if there are extra then skip if attr 1 not defined
 	    if(version>0) {
 		if(!Utils.stringDefined(metadata.getAttr1())) {
 		    break;
 		}
 	    }
+	    */
 	    metadata.setAccess(request.getString(ARG_METADATA_ACCESS+suffix,""));
 	    mtdList.add(metadata);
-	}
+	    /*	}*/
 
         return mtdList;
     }
