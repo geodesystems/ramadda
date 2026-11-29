@@ -1,4 +1,4 @@
-var build_date="RAMADDA build date: Sat Nov 28 06:38:14 MST 2026";
+var build_date="RAMADDA build date: Sun Nov 29 04:31:46 MST 2026";
 
 /**
    Copyright (c) 2008-2025 Geode Systems LLC
@@ -21015,9 +21015,8 @@ function RecordFilter(display,filterFieldId, properties) {
 
 
 		if(vertical) {
-		    widget = HU.div([],(showLabel?widgetLabel:"") + widget+this.suffix);
+		    widget = HU.div([ATTR_CLASS,'display-filter-vertical'],(showLabel?widgetLabel:"") + widget+this.suffix);
 		} else {
-
 		    widget = HU.div([ATTR_CLASS,'display-filter-widget '+(labelVertical?'display-filter-widget-vertical':''),
 //				     ATTR_STYLE,HU.css(CSS_DISPLAY,DISPLAY_INLINE_BLOCK)
 				    ],
