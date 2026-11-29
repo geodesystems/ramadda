@@ -425,7 +425,7 @@ viewBounds="<bounds>" details="true" displayDiv="mapDisplay" }}
    <property name="icon" value="/icons/imdv.png"/>
    <column name="show_information" label="Show Information"
 	   type="boolean" showinhtml="false" default="true"/>
-   <column name="suffix_text" label="Suffux Text"
+   <column name="suffix_text" label="Suffix Text"
 	   type="clob" size="10000" iswiki="true" showinhtml="false" />
 
 <wiki>
