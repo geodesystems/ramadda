@@ -1245,9 +1245,8 @@ function RecordFilter(display,filterFieldId, properties) {
 
 
 		if(vertical) {
-		    widget = HU.div([],(showLabel?widgetLabel:"") + widget+this.suffix);
+		    widget = HU.div([ATTR_CLASS,'display-filter-vertical'],(showLabel?widgetLabel:"") + widget+this.suffix);
 		} else {
-
 		    widget = HU.div([ATTR_CLASS,'display-filter-widget '+(labelVertical?'display-filter-widget-vertical':''),
 //				     ATTR_STYLE,HU.css(CSS_DISPLAY,DISPLAY_INLINE_BLOCK)
 				    ],

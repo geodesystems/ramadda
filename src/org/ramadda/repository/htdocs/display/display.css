@@ -146,6 +146,11 @@ table.dataTable {
   -ms-filter:"progid:DXImageTransform.Microsoft.dropshadow(OffX=5, OffY=5, Color='gray')";
 }
 
+.display-filter-vertical select, .display-filter-vertical input { 
+    width:100%;
+}
+
+
 .display-filter-input, .display-filter textarea, .display-filter input, .display-filter select  {
     font-size:80% !important;
 }
