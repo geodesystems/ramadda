@@ -229,7 +229,7 @@ MapGlyph.prototype = {
 	if(Utils.isDefined(zoom)) {
 	    this.getMap().setZoom(+zoom);
 	}
-	   
+	
     },
     getElevations:async function(points,callback,update) {
 	let elevations = points.map(()=>{return 0;});
@@ -595,13 +595,13 @@ MapGlyph.prototype = {
 		this.baseMapPlaceID=HU.getUniqueId('');
 		let layers =this.getDisplay().getMapMenuOptions();
 		let layerSelect=   HU.select('',
-					      [ATTR_ID,this.domId('maplayermenu')],layers,this.attrs.predefinedLayer);
+					     [ATTR_ID,this.domId('maplayermenu')],layers,this.attrs.predefinedLayer);
 
 
-/*		let layerSelect = this.display.getBaseLayersSelect({
-		    id:this.domId('maplayermenu'),
-		    selected:this.attrs.predefinedLayer
-		});*/
+		/*		let layerSelect = this.display.getBaseLayersSelect({
+				id:this.domId('maplayermenu'),
+				selected:this.attrs.predefinedLayer
+				});*/
 		html+=HU.formEntryLabel('Map Layer',
 					layerSelect
 					//SPACE + HU.span([ATTR_ID,this.baseMapPlaceID])
@@ -2018,7 +2018,7 @@ MapGlyph.prototype = {
     },
 
     handleClick:function(xy,event) {
-//	console.log('handle click');
+	//	console.log('handle click');
         HU.scrollVisible(this.display.getLegendDiv(), this.getLegendDiv(),100);
 	this.display.highlightLegendLabel(this);
     },
@@ -2167,7 +2167,7 @@ MapGlyph.prototype = {
 			}
 		    }
 		    label = HU.span([ATTR_CLASS,'imdv-legend-box',
-				    ATTR_STYLE,boxStyle], boxLabel)  + label;
+				     ATTR_STYLE,boxStyle], boxLabel)  + label;
 		} else {
 		    label = HU.span([ATTR_STYLE,HU.css(CSS_MARGIN_RIGHT,HU.px(5))], icon)  + label;
 		}
@@ -2362,7 +2362,7 @@ MapGlyph.prototype = {
 	let myDiv = this.display.getMapHeader().find('[mapglyph="' + this.getId() + '"]');
 	if(myDiv.length==0 && andCreate) {
 	    this.display.getMapHeader().append(HU.div([ATTR_CLASS,'imdv-mapglyph-header ramadda-clickable',
-						      'mapglyph',this.getId()], ''));
+						       'mapglyph',this.getId()], ''));
 	    myDiv = this.display.getMapHeader().find('[mapglyph="' + this.getId() + '"]');
 	    myDiv.click(()=>{
 		this.setVisible(!this.getVisible(),true);
@@ -2374,10 +2374,10 @@ MapGlyph.prototype = {
 	}
 	if(!this.getVisible()) {
 	    myDiv.addClass('imdv-legend-label-invisible');
-//	    myDiv.hide();
+	    //	    myDiv.hide();
 	} else {
 	    myDiv.removeClass('imdv-legend-label-invisible');
-//	    myDiv.show();
+	    //	    myDiv.show();
 	}
 	return myDiv;
     },
@@ -2913,7 +2913,7 @@ MapGlyph.prototype = {
 	this.removeLineLabels();
 	this.lineLabels=[];
 	if(!this.isLineLike()) {
-//	    return;
+	    //	    return;
 	}
 
 	if(!this.getPropertyCheckParent('lineLabels.show',false)) {
@@ -2934,7 +2934,7 @@ MapGlyph.prototype = {
 	    pointRadius:4,
 	    fillColor:'blue',
 	    strokeWidth:0,
-//	    labelSelect:true,
+	    //	    labelSelect:true,
 	    //	{p:'labelAlign',ex:'l|c|r t|m|b'},
 	    labelAlign: 'lt',
 	    labelXOffset: 10,
@@ -3100,10 +3100,10 @@ MapGlyph.prototype = {
 		    }
 		}
 		if(accumulatedFeet>0) {
-//		    totalFeet+=accumulatedFeet;
-/*		    addLabel(points[points.length-1].lat,points[points.length-1].lon,
-			     {feet:totalFeet,
-			      miles:MapUtils.feetToMiles(totalFeet)});*/
+		    //		    totalFeet+=accumulatedFeet;
+		    /*		    addLabel(points[points.length-1].lat,points[points.length-1].lon,
+				    {feet:totalFeet,
+				    miles:MapUtils.feetToMiles(totalFeet)});*/
 		}
 		return;
 	    }
@@ -3728,9 +3728,9 @@ MapGlyph.prototype = {
 	//createXYZLayer:  function(name, url, attribution,notBaseLayer,visible,addLayer,opts) {
 	let attribution = null;
 	let opts = {};
-//	opts.minZoomLevel=5;
-//	opts.maxZoomLevel=10;	
-//	opts.debug=true;
+	//	opts.minZoomLevel=5;
+	//	opts.maxZoomLevel=10;	
+	//	opts.debug=true;
 	this.mapServerLayer =  this.display.getMap().createXYZLayer(this.getName(), this.getMapServerUrl(),
 								    attribution,
 								    false,false,false,opts);
@@ -4070,8 +4070,8 @@ MapGlyph.prototype = {
     initPropertiesComponent: function(dialog) {
 	if(this.baseMapPlaceID) {
 	    HU.initSelect2(this.jq('maplayermenu'));
-//	    HU.makeSelectTagPopup('#'+this.domId('maplayermenu'),
-//				  {location:this.baseMapPlaceID,icon:true,single:true});
+	    //	    HU.makeSelectTagPopup('#'+this.domId('maplayermenu'),
+	    //				  {location:this.baseMapPlaceID,icon:true,single:true});
 	}
 
 	if(this.propsTabs) {
@@ -4198,8 +4198,8 @@ MapGlyph.prototype = {
 	    _this.jq(prefix+'colorby_colortable').val(ct);
 	    decorate(prefix);
 	});
-//	Utils.displayAllColorTables(this.display.domId('fillcolorby'));
-//	Utils.displayAllColorTables(this.display.domId('strokecolorby'));
+	//	Utils.displayAllColorTables(this.display.domId('fillcolorby'));
+	//	Utils.displayAllColorTables(this.display.domId('strokecolorby'));
 	Utils.initCopyable(dialog.find(HU.dotClass(CLASS_COPYABLE)));
 
 	let initColor  = prefix=>{
@@ -4733,8 +4733,8 @@ MapGlyph.prototype = {
 
 	let mapPointsRange =
 	    HU.leftRightTable(HU.boldLabel('Visiblity limit') + HU.select('',[ATTR_ID,'mappoints_range'],this.display.levels,this.getMapPointsRange()??'',null,true) + ' '+
-					       HU.span([ATTR_CLASS,'imdv-currentlevellabel'], '(current level: ' + this.display.getCurrentLevel()+')'),
-					       this.getHelp('mapfiles.html#labels'));
+			      HU.span([ATTR_CLASS,'imdv-currentlevellabel'], '(current level: ' + this.display.getCurrentLevel()+')'),
+			      this.getHelp('mapfiles.html#labels'));
 
 	let mapPoints = HU.textarea('',this.getMapLabelsTemplate()??'',[ATTR_ID,'mappoints_template',ATTR_ROWS,'6',ATTR_COLS,'40',ATTR_TITLE,'Map points template, e.g., ${code}']);
 
@@ -5351,7 +5351,7 @@ MapGlyph.prototype = {
 					this.visibleFeatures+' features visible':''],
 				       Utils.isDefined(this.visibleFeatures)?'#'+this.visibleFeatures:'');
 	    filtersHeader = HU.span([ATTR_STYLE,HU.css(CSS_WIDTH,HU.perc(90))],
-				   filtersHeader+clearAll);
+				    filtersHeader+clearAll);
 
 
 	    if(this.getProperty('filter.toggle.show',true)) {
@@ -5472,7 +5472,7 @@ MapGlyph.prototype = {
 			_this.sliderThrottle=Utils.throttle(()=>{
 			    update();
 			},500);
-			_this.sliderThrottle();
+		    _this.sliderThrottle();
 		};
 		let min = +$(this).attr(ATTR_SLIDER_MIN);
 		let max = +$(this).attr(ATTR_SLIDER_MAX);
@@ -6262,7 +6262,7 @@ MapGlyph.prototype = {
 	//	debug = true;
 	if(!Utils.stringDefined(text)) { text=null;}
 	else text = text.toLowerCase();
-//	debug=true;
+	//	debug=true;
 
 	features.forEach((f,idx)=>{
 	    let visible = true;
@@ -6740,7 +6740,7 @@ MapGlyph.prototype = {
 		child.setVisible(false,callCheck,highlighted,skipChildren,true);
 	    });
 	}
-					 
+	
 
 
     },
@@ -6795,7 +6795,7 @@ MapGlyph.prototype = {
 	    if(featuresToUse?.length && bounds && !this.attrs.fullBounds) {
 		this.attrs.fullBounds = bounds;
 	    }
-//	    console.log('bounds',this.attrs.fullBounds);
+	    //	    console.log('bounds',this.attrs.fullBounds);
 
 	    if(bounds) {
 		let center = MapUtils.getCenter(bounds);
@@ -7106,7 +7106,7 @@ MapGlyph.prototype = {
 		     bottomDiv:bottomDivId,			 
 		     data:pointData,
 		     fileUrl:HU.url(Ramadda.getUrl(URL_ENTRY_GET),
-				      ARG_ENTRYID,entryId,'fileinline',true)};
+				    ARG_ENTRYID,entryId,'fileinline',true)};
 	$.extend(attrs,displayAttrs);
 	attrs = $.extend({},attrs);
 	attrs.name=this.getName();
@@ -7353,7 +7353,7 @@ MapGlyph.prototype = {
 	    let style={
 		strokeColor:COLOR_BLACK,
 		strokeWidth:2,
-//		fillColor:COLOR_TRANSPARENT,
+		//		fillColor:COLOR_TRANSPARENT,
 		fillOpacity:0.5,
 		pointRadius:5
 	    };
@@ -7622,6 +7622,4 @@ FeatureInfo.prototype= {
 	    });
 	}
     }
-    
-    
 }
