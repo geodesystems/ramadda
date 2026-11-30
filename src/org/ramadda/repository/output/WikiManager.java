@@ -8698,7 +8698,7 @@ public class WikiManager extends RepositoryManager
 
 	tags.add(theTag=new StringBuilder());
         Utils.appendAll(theTag,
-			hdr.call("Layout:"),
+			hdr.call("Layout"),
 			l2.call("Section", "Section wrapper. use +section-map for a map bg\nimg:section.png",
 				plus("section title={{name}}"),
 				minus("section")),
@@ -8740,7 +8740,7 @@ public class WikiManager extends RepositoryManager
 
 	tags.add(theTag=new StringBuilder());
         Utils.appendAll(theTag,
-			hdr.call("Format:"),
+			hdr.call("Format"),
 			l2.call( "Bulleted list", "Bullet list. One per line","* bullet 1\\n* bullet 2\\n** 2 level\\n", ""),
 			l2.call( "Checkbox list", "Checkbox list. One per line","*+ on bullet 1\\n*- off bullet 2\\n**- 2 level\\n", ""),
 			l2.call("Active checklist","Make the checklist active",":property checklistActive true\\n",""),
@@ -8778,7 +8778,7 @@ public class WikiManager extends RepositoryManager
 
 	tags.add(theTag=new StringBuilder());
         Utils.appendAll(theTag,
-			hdr.call("Callouts:"),			
+			hdr.call("Callouts"),			
 			l2.call( "Note", "A centered text note\nimg:note.png",
 				 plus("note"), minus("note")),
 			l.call( "Box", plus("box"), minus("box")),
@@ -8800,7 +8800,7 @@ public class WikiManager extends RepositoryManager
 
 	tags.add(theTag=new StringBuilder());
         Utils.appendAll(theTag,
-			hdr.call("Miscellany:"),
+			hdr.call("Miscellany"),
 			l2.call( "Property", "Name value properties",
 				 "{{property name=value", "}}"),
 
@@ -8909,7 +8909,7 @@ public class WikiManager extends RepositoryManager
 				minus("apply")),
 			l.call( "Template inline", ":apply template_name var1=\"some value\" var2=\"Some other value\"", ""),
 
-			hdr.call("Translation:"),
+			hdr.call("Translation"),
 			l2.call( "Language block","Language block",
 				 plus("lang en|es|fr"), minus("lang")),
 			l2.call( "Set the language","Set the language for a page",
