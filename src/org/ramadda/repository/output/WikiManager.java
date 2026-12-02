@@ -9032,6 +9032,7 @@ public class WikiManager extends RepositoryManager
 			    new NamedValue("tooltipRaw",true),
 			    new NamedValue("inPlace",""+(!showSearch)),
 			    new NamedValue("searchSelector",showSearch?".wiki-editor-popup-link":null),
+			    new NamedValue("searchLabel","Find tag"),			    
 			    new NamedValue("closeOnClick","true"),			    
 			    new NamedValue("addHighlight","true"),
 			    new NamedValue("header",showSearch+""),
