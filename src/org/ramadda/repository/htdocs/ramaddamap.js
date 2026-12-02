@@ -707,7 +707,9 @@ RepositoryMap.prototype = {
     },
 
 
-    setViewToBounds: function(bounds) {
+    setViewToBounds: function(bounds,opts) {
+	opts = opts??{};
+//	console.log('setViewToBounds:',bounds);
 	if(this.params.maxBounds && typeof this.params.maxBounds=='string') {
 	    if(this.params.maxBounds=='conus') {
 		this.params.maxBounds =
@@ -736,15 +738,19 @@ RepositoryMap.prototype = {
 	    }
 	}
 
+	let singlePoint = Utils.trimDecimals(bounds.left,5)==Utils.trimDecimals(bounds.right,5);
+	if(debugBounds) console.log("setViewToBounds single point:" + singlePoint);
 
+	
 
-	let singlePoint = bounds.left==bounds.right;
         let projBounds = this.transformLLBounds(bounds);
-        if (projBounds.getWidth() == 0) {
+        if (singlePoint|| projBounds.getWidth() == 0) {
 	    if(debugBounds) console.log("setViewToBounds single point max zoom:" + this.params.singlePointZoom);
 	    //Set the center then zoom then set the center again
 	    this.getMap().setCenter(projBounds.getCenterLonLat());
-	    if(!this.hadInitialZoom) {
+	    //For now always do this
+	    if(true || !this.hadInitialZoom) {
+		if(debugBounds) console.log('\tusing singlePointZoom',this.params.singlePointZoom);
 		this.zoomTo(this.params.singlePointZoom);
 	    }
 	    this.getMap().setCenter(projBounds.getCenterLonLat());
