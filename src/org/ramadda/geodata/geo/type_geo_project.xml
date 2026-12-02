@@ -53,6 +53,7 @@ label="Geo Metadata"><![CDATA[
 +col-8
 +if property=show_map
 {{map listentries="true" message="" prefix=":nonavheading Project Locations" hideIfNoLocations=true 
+singlePointZoom="7"
 entries="this,children,childrenof:type:type_map_folder" 
 height=450px
 dontList="this" listInMap=true
@@ -98,10 +99,11 @@ message="" width="80%"  useThumbnail="true" }}
 showEntryType=true
 showAncestor=true ancestor=this
 metadataTypes=""
-entryTypes="super:type_core_base,type_data_file,type_geo_site,super:type_document,group,type_map_folder,type_display_children"  
+entryTypes="super:type_core_base,type_data_file,type_geo_site,type_geo_borehole,super:type_document,group,type_map_folder,type_display_children"  
 orderByTypes="name,relevant,createdate,date,size"  
 displayTypes="list,images,map,display" 
 includeNonImages=false
+map.singlePointZoom=7
 }} 
 -if
 ----
