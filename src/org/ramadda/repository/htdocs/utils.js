@@ -5084,6 +5084,7 @@ var HU = HtmlUtils = window.HtmlUtils  = window.HtmlUtil = {
 	    modalStrict:false,
             modalContentsCss:"",
 	    searchSelector:null,
+	    searchLabel:null,	    
             sticky:false,
             content:null,
             contentId:null,
@@ -5277,9 +5278,11 @@ var HU = HtmlUtils = window.HtmlUtils  = window.HtmlUtil = {
         }
 
 	if(searchDivId) {
+	    //xxx
 	    HU.initPageSearch(popup.find(opts.searchSelector),
-			      null,null,null,
+			      null,opts.searchLabel,null,
 			      {addToUrl:false,
+			       focus:true,
 			       addHighlight:args.addHighlight,
 			       highlightPhrase:args.highlightPhrase,
 			       target:'#'+searchDivId});
