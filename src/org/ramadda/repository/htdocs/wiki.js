@@ -26,8 +26,8 @@ var wikiPopup = null;
 if(!window.WikiUtil) {
     window.WikiUtil = {
 	initWikiEditor(entry, wikiId, textId,cbxId) {
-            let textBlock = textId +"_block";
-            let wikiBlock = wikiId +"_block";
+            let textBlock = textId +'_block';
+            let wikiBlock = wikiId +'_block';
             jqid(cbxId).click(() => {
 		let editor = WikiUtil.getWikiEditor(wikiId);
 		let on  = HU.isChecked(jqid(cbxId));
@@ -76,14 +76,14 @@ if(!window.WikiUtil) {
 		WikiUtil.insertText(value);
 		return;
 	    }
-	    let t = "{{";
-	    if(type.type=="group") {
-		t+="group ";
+	    let t = '{{';
+	    if(type.type=='group') {
+		t+='group ';
 	    } else  {
-		t +="display_" + type.type +" ";
+		t +='display_' + type.type +' ';
 	    }
 	    if(type.wiki)  t += type.wiki;
-	    t+="}} ";
+	    t+='}} ';
 	    if(wikiPopup)
 		wikiPopup.hide();
 	    WikiUtil.insertText(id,t);
@@ -179,7 +179,7 @@ if(!window.WikiUtil) {
 		editor.insertTags(tagOpen,tagClose, sampleText);
 		return;
 	    }
-	    console.log("Could not find editor:" + id);
+	    console.log('Could not find editor:' + id);
 	},
 
 	// apply tagOpen/tagClose to selection in textarea,
@@ -191,10 +191,10 @@ if(!window.WikiUtil) {
 	    let editor = WikiUtil.getWikiEditor(id);
 	    if (editor) {
 		editor=editor.getEditor();
-		let text = tagOpen + tagClose + " ";
+		let text = tagOpen + tagClose + ' ';
 		let cursor = editor.getCursorPosition();
 		editor.insert(text);
-		if (tagOpen.endsWith("\n")) {
+		if (tagOpen.endsWith('\n')) {
 		    cursor.row++;
 		    cursor.column = 0;
 		} else {
@@ -279,23 +279,23 @@ function  WikiEditor(entryId, formId, id, hidden,argOptions) {
     }
 
     this.entryId  = entryId;
-    this.ID_WIKI_PREVIEW = "preview";
-    this.ID_WIKI_PREVIEW_INNER = "preview_inner";
-    this.ID_WIKI_PREVIEW_LIVE = "preview_live";
-    this.ID_WIKI_PREVIEW_CONTENTS = "preview_contents";	
-    this.ID_WIKI_PREVIEW_OPEN= "preview_open";
-    this.ID_WIKI_PREVIEW_CLOSE = "preview_close";
-    this.ID_WIKI_PREVIEW_WORDCOUNT = "preview_wordcount";
-    this.ID_WIKI_PREVIEW_COPY = "preview_copy";
-    this.ID_WIKI_PREVIEW_DOWNLOAD = "preview_download";
-    this.ID_WIKI_MESSAGE = "message";
-    this.ID_WIKI_MENUBAR   = "menubar";
-    this.ID_WIKI_POPUP_EDITOR = "wiki-popup-editor";
-    this.ID_WIKI_POPUP_OK= "wiki-popup-ok";
-    this.ID_WIKI_POPUP_CANCEL= "wiki-popup-cancel";
-    this.ID_WIKI_POPUP_TIDY ="wiki-popup-tidy";
-    this.ID_WIKI_POPUP_COMPACT ="wiki-popup-compact";
-    this.ID_LLM_INPUT = "llm-input";
+    this.ID_WIKI_PREVIEW = 'preview';
+    this.ID_WIKI_PREVIEW_INNER = 'preview_inner';
+    this.ID_WIKI_PREVIEW_LIVE = 'preview_live';
+    this.ID_WIKI_PREVIEW_CONTENTS = 'preview_contents';	
+    this.ID_WIKI_PREVIEW_OPEN= 'preview_open';
+    this.ID_WIKI_PREVIEW_CLOSE = 'preview_close';
+    this.ID_WIKI_PREVIEW_WORDCOUNT = 'preview_wordcount';
+    this.ID_WIKI_PREVIEW_COPY = 'preview_copy';
+    this.ID_WIKI_PREVIEW_DOWNLOAD = 'preview_download';
+    this.ID_WIKI_MESSAGE = 'message';
+    this.ID_WIKI_MENUBAR   = 'menubar';
+    this.ID_WIKI_POPUP_EDITOR = 'wiki-popup-editor';
+    this.ID_WIKI_POPUP_OK= 'wiki-popup-ok';
+    this.ID_WIKI_POPUP_CANCEL= 'wiki-popup-cancel';
+    this.ID_WIKI_POPUP_TIDY ='wiki-popup-tidy';
+    this.ID_WIKI_POPUP_COMPACT ='wiki-popup-compact';
+    this.ID_LLM_INPUT = 'llm-input';
 
     this.initAttributes();
     let options = {
@@ -322,7 +322,7 @@ function  WikiEditor(entryId, formId, id, hidden,argOptions) {
 			      let Range = ace.require('ace/range').Range;
 			      let range =new Range(pos.row, pos.column, pos.row, pos.column+5);
 			      if(this.dragMarker)    this.editor.session.removeMarker(this.dragMarker);
-			      this.dragMarker = this.getEditor().session.addMarker(range, "ace_active_char", "text", false);
+			      this.dragMarker = this.getEditor().session.addMarker(range, 'ace_active_char', 'text', false);
 			  },
 			  event=>{
 			      this.clearDragAndDrop();
@@ -344,29 +344,29 @@ function  WikiEditor(entryId, formId, id, hidden,argOptions) {
 
     this.editor.setBehavioursEnabled(false);
     this.editor.setDisplayIndentGuides(false);
-    this.editor.setKeyboardHandler("emacs");
+    this.editor.setKeyboardHandler('emacs');
     this.editor.setShowPrintMargin(false);
     this.editor.getSession().setUseWrapMode(true);
     this.editor.setOptions(options);
-    this.editor.session.setMode("ace/mode/ramadda");
-    this.toolbar = jqid(this.getId() +"_toolbar");
+    this.editor.session.setMode('ace/mode/ramadda');
+    this.toolbar = jqid(this.getId() +'_toolbar');
 
-    this.editor.container.addEventListener("contextmenu", (e) =>{
+    this.editor.container.addEventListener('contextmenu', (e) =>{
 	e.preventDefault();
 	this.handlePopupMenu(e);
     });
-    this.editor.container.addEventListener("mouseup", (e) =>{
+    this.editor.container.addEventListener('mouseup', (e) =>{
 	this.handleMouseUp(e);
     });
-    this.editor.container.addEventListener("dblclick", (e) =>{
+    this.editor.container.addEventListener('dblclick', (e) =>{
 	if(e.shiftKey) {
     	    this.handleMouseUp(e,null, true);
 	}
     });    
-    this.editor.container.addEventListener("mouseleave", (e) => {
+    this.editor.container.addEventListener('mouseleave', (e) => {
 	this.handleMouseLeave(e);
     });
-    this.editor.container.addEventListener("mousemove", (e) => {
+    this.editor.container.addEventListener('mousemove', (e) => {
 	this.handleMouseMove(e);
     });
 
@@ -382,41 +382,41 @@ function  WikiEditor(entryId, formId, id, hidden,argOptions) {
 
     });
 
-    this.getBlock().find("#" + this.id).append(
+    this.getBlock().find('#' + this.id).append(
 	HU.div([ATTR_STYLE,HU.css(CSS_DISPLAY,DISPLAY_NONE),
-		ATTR_CLASS,"wiki-editor-message",
+		ATTR_CLASS,'wiki-editor-message',
 		ATTR_ID,this.domId(this.ID_WIKI_MESSAGE)]));
     this.wikiInitDisplaysButton();
     this.initTagSearch();
 
-    this.jq("previewbutton").click(()=>{
+    this.jq('previewbutton').click(()=>{
 	HU.hidePopupObject();
 	this.doPreview(this.entryId);
     });
-    this.jq("color").click((event)=>{
+    this.jq('color').click((event)=>{
 	HU.hidePopupObject();
 	this.doColor(event);
     });	
-    this.jq("find").click(()=>{
+    this.jq('find').click(()=>{
 	HU.hidePopupObject();
 	this.doFind();
     });	
-    this.jq("wordcount").click(()=>{
+    this.jq('wordcount').click(()=>{
 	HU.hidePopupObject();
 	this.doWordcount();
     });	
-    this.jq("rewrite").click(()=>{
+    this.jq('rewrite').click(()=>{
 	HU.hidePopupObject();
 	this.doLlm();
     });
-    this.jq("transcribe").click(()=>{
+    this.jq('transcribe').click(()=>{
 	HU.hidePopupObject();
 	if(!this.transcriber) {
 	    this.transcriber = new Transcriber(this,{entryId:this.entryId});
 	}
 	this.transcriber.doTranscribe();
     });    
-    this.jq("tidy").click(()=>{
+    this.jq('tidy').click(()=>{
 	HU.hidePopupObject();
 	this.doTidy();
     });	    
@@ -428,7 +428,7 @@ WikiEditor.prototype = {
     },
 
     domId:function(suffix) {
-	return this.getId() +"_"+ suffix;
+	return this.getId() +'_'+ suffix;
     },
 
     getTranscribeAnchor:function() {
@@ -2425,14 +2425,18 @@ WikiEditor.prototype = {
 	    popup+=HU.thinLine() +
 		HU.center(HU.b("Data Displays")) +this.displaysText;
 	}
-	popup =HU.center(HU.input('','',[ATTR_PLACEHOLDER,'Find Tag',
+	let searchField= HU.input('','',[ATTR_PLACEHOLDER,'Find tag',
+					 ATTR_CLASS,'ramadda-pagesearch-input',
 					 ATTR_ID, this.domId('tagsearch'),
 					 ATTR_STYLE,HU.css(CSS_MARGIN_TOP,HU.px(4)),
-					 ATTR_WIDTH,10])) + popup;
+					 ATTR_WIDTH,10]);
+
 	popup = HU.div([ATTR_STYLE,HU.css(CSS_WIDTH,HU.px(600),
 					  CSS_HEIGHT,HU.px(300),
 					  CSS_MAX_HEIGHT,HU.px(300),
 					  CSS_OVERFLOW_Y,OVERFLOW_AUTO)],popup);
+
+	popup = searchField  + popup;
 
 	popup = HU.div([ATTR_CLASS,CLASS_DIALOG],popup);
 	let _this = this;
@@ -2447,12 +2451,12 @@ WikiEditor.prototype = {
 		content:popup,
 		anchor:$(this),
 		at:'left+300 bottom+40',
-		title:"Tags",
+		title:'All Tags',
 		header:true,
 		draggable:true});
 	    _this.jq('tagsearch').focus();
 	    this.tagSelectDialog.find(TAG_A).tooltip({
-		classes: {"ui-tooltip": "wiki-editor-tooltip"},
+		classes: {'ui-tooltip': 'wiki-editor-tooltip'},
 		content: function () {
 		    return $(this).prop(ATTR_TITLE);
 		},
@@ -2491,26 +2495,26 @@ WikiEditor.prototype = {
 	this.wikiAttributesFromServer = null;
 	let treeAttrs = Utils.mergeLists([
 	    {label:'Table Tree'},
-	    {p:"simple",ex:true},
+	    {p:'simple',ex:true},
 	    {p:'columns',ex:'name,date,createdate,creator,download,size,type,attachments'},
-	    {p:"showHeader",ex:false},
-	    {p:"showDate",ex:false},
-	    {p:"showTime",ex:true},	    
-	    {p:"showCreateDate",ex:false},
-	    {p:"showSize",ex:false},
-	    {p:"showType",ex:false},
-	    {p:"showDownload",ex:false},	    
-	    {p:"showCreator",ex:true},
-	    {p:"showEntryOrder",ex:true},	    
+	    {p:'showHeader',ex:false},
+	    {p:'showDate',ex:false},
+	    {p:'showTime',ex:true},	    
+	    {p:'showCreateDate',ex:false},
+	    {p:'showSize',ex:false},
+	    {p:'showType',ex:false},
+	    {p:'showDownload',ex:false},	    
+	    {p:'showCreator',ex:true},
+	    {p:'showEntryOrder',ex:true},	    
 	    {p:'showAttachments',ex:'true'},				
-	    {p:"showIcon",ex:false},
-	    {p:"showThumbnails",ex:false},
-	    {p:"showArrow",ex:false},
-	    {p:"showForm",ex:false},
-	    {p:"textStyle",tt:"Style for the text in the table"},
-	    {p:"textClass"},	    
-	    {p:"formOpen",ex:true,tt:'Show the Apply action form by default'},	    
-	    {p:"showCrumbs",ex:true},
+	    {p:'showIcon',ex:false},
+	    {p:'showThumbnails',ex:false},
+	    {p:'showArrow',ex:false},
+	    {p:'showForm',ex:false},
+	    {p:'textStyle',tt:'Style for the text in the table'},
+	    {p:'textClass'},	    
+	    {p:'formOpen',ex:true,tt:'Show the Apply action form by default'},	    
+	    {p:'showCrumbs',ex:true},
 	    {p:'nameWidth',ex:'120'},
 	    {p:'dateWidth',ex:'120'},		
 	    {p:'sizeWidth',ex:'120'},
@@ -2561,7 +2565,7 @@ WikiEditor.prototype = {
 	    {p:'marker1',ex:'latitude:40,longitude:-105,color:red,radius:4,text:Some text',
 	     tt:'Can do marker1 ... markerN'},
 	    {p:'credits',tt:'Text to show at the bottom of the map'},
-	    {p:'hideIfNoLocations',tt:"Don't show map if no georeferenced data"},
+	    {p:'hideIfNoLocations',tt:'Do not show map if no georeferenced data'},
 	    {p:'details',ex:'false'},
 	    {p:'showLines',ex:'true'},
 	    {p:'showCircles',ex:'true'},
