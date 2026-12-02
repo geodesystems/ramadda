@@ -3240,7 +3240,9 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 
 			comment:'***** Map Properties *****',
 			mapHeight:mapProp('height','400'),
+			singlePointZoom:mapProp('singlePointZoom'),
 			centerOnMarkersAfterUpdate:mapProp('centerOnMarkersAfterUpdate',true),
+
 
 			labelTemplate:	mapProp('labelTemplate','${name maxLength=20 maxLengthSuffix=...}'),
 			labelBackground:mapProp('labelBackground', 'rgba(250,250,250,0.75)'),
