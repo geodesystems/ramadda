@@ -1,4 +1,4 @@
-var build_date="RAMADDA build date: Sun Nov 29 04:31:46 MST 2026";
+var build_date="RAMADDA build date: Wed Dec  2 05:40:29 MST 2026";
 
 /**
    Copyright (c) 2008-2025 Geode Systems LLC
@@ -39312,7 +39312,9 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 
 			comment:'***** Map Properties *****',
 			mapHeight:mapProp('height','400'),
+			singlePointZoom:mapProp('singlePointZoom'),
 			centerOnMarkersAfterUpdate:mapProp('centerOnMarkersAfterUpdate',true),
+
 
 			labelTemplate:	mapProp('labelTemplate','${name maxLength=20 maxLengthSuffix=...}'),
 			labelBackground:mapProp('labelBackground', 'rgba(250,250,250,0.75)'),
@@ -49418,15 +49420,15 @@ var BUTTON_IMAGE_ATTRS = [ATTR_STYLE,HU.css(CSS_MARGIN_RIGHT,HU.px(4),CSS_COLOR,
 
 
 var PROP_DONT_SHOW_IN_LEGEND='dontShowInLegend';
-var PROP_SHOW_LAYER_SELECT_IN_LEGEND = "showLayerSelectInLegend";
-var PROP_LAYERS_STEP_SHOW= "showLayersStep";
-var PROP_LAYERS_SHOW_SEQUENCE= "showLayersInSequence";
-var PROP_LAYERS_ANIMATION_SHOW = "showLayersAnimation";
-var PROP_LAYERS_ANIMATION_PLAY = "layersAnimationPlay";
-var PROP_SHOW_CONTROL_IN_HEADER= "showControlInHeader";
+var PROP_SHOW_LAYER_SELECT_IN_LEGEND = 'showLayerSelectInLegend';
+var PROP_LAYERS_STEP_SHOW= 'showLayersStep';
+var PROP_LAYERS_SHOW_SEQUENCE= 'showLayersInSequence';
+var PROP_LAYERS_ANIMATION_SHOW = 'showLayersAnimation';
+var PROP_LAYERS_ANIMATION_PLAY = 'layersAnimationPlay';
+var PROP_SHOW_CONTROL_IN_HEADER= 'showControlInHeader';
 var PROP_SHOW_TEXT_SEARCH='showTextSearch';
-var PROP_LAYERS_ONE_VISIBLE= "onlyOneLayerVisible";
-var PROP_CURRENTLOCATION_ADD = "addCurrentLocationMarker";
+var PROP_LAYERS_ONE_VISIBLE= 'onlyOneLayerVisible';
+var PROP_CURRENTLOCATION_ADD = 'addCurrentLocationMarker';
 var PROP_CURRENTLOCATION_UPDATETIME = 'currentLocationUpdateTime';
 
 var PROP_LEVELRANGE_SHOWMARKER = 'showMarkerWhenNotVisible';
@@ -49435,9 +49437,9 @@ var PROP_LEVELRANGE_RANGE = 'visibleLevelRange';
 
 var PROP_SHOWOPACITYSLIDER='showOpacitySlider';
 
-var PROP_MOVE_TO_LATEST_LOCATION = "moveToLatestLocation";
-var PROP_LAYERS_ANIMATION_DELAY = "layersAnimationDelay";
-var PROP_LAYERS_ANIMATION_ON = "layersAnimatioOn";
+var PROP_MOVE_TO_LATEST_LOCATION = 'moveToLatestLocation';
+var PROP_LAYERS_ANIMATION_DELAY = 'layersAnimationDelay';
+var PROP_LAYERS_ANIMATION_ON = 'layersAnimatioOn';
 
 var ATTR_BUTTON_COMMAND='buttoncommand';
 var ATTR_GLYPH_ID='glyphid';
@@ -49528,6 +49530,7 @@ var CLASS_IMDV_STYLEGROUP_SELECTED = 'imdv-stylegroup-selected';
 var CLASS_IMDV_COLOR='ramadda-imdv-color';
 
 
+var CLASS_IMDV_LEGEND = 'imdv-legend';
 var CLASS_LEGEND_LABEL = 'imdv-legend-label';
 var CLASS_LEGEND_LABEL_INVISIBLE = 'imdv-legend-label-invisible';
 var CLASS_LEGEND_LABEL_HIGHLIGHT = 'imdv-legend-label-highlight';
@@ -49798,11 +49801,6 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	}
     });    
     
-
-
-
-
-
     const LABEL_NONE = '<none>';
     const LIST_ROW_CLASS  = 'imdv-feature-row';
     const LIST_SELECTED_CLASS  = 'imdv-feature-selected';
@@ -50035,7 +50033,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		}
 		html += HU.close(TAG_TABLE);
 	    } else {
-		html="Routing is not enabled";
+		html='Routing is not enabled';
 	    }
 
 	    return html;
@@ -50072,11 +50070,11 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    let handleRouteData = data=>{
 		reset();
 		if(data.errors && data.errors.length) {
-		    alert("An error occurred:" + data.errors[0]);
+		    alert('An error occurred:' + data.errors[0]);
 		    return;
 		}
 		if(data.error_description) {
-		    alert("An error occurred:" + data.error_description);
+		    alert('An error occurred:' + data.error_description);
 		    return;
 		}
 		if(args.line)
@@ -50166,7 +50164,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		else if(mode==ROUTE_PEDESTRIAN)
 		    routeCode='&#128694;';		
 		if(provider)
-		    name ="Route: " + provider  +" - " +routeCode;
+		    name ='Route: ' + provider  +' - ' +routeCode;
 
 		this.handleNewFeature(route,null,{name:name,type:GLYPH_ROUTE,routeProvider:this.routeProvider,routeType:this.routeType,instructions:instructions});
 		this.showDistances(route.geometry,GLYPH_ROUTE,true);
@@ -50245,11 +50243,11 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    if(type=='time') {
 		//Convert to seconds
 		value = 60*parseFloat(value);
-		unit = "minutes";
+		unit = 'minutes';
 	    } else {
 		//convert to meters
 		value = parseInt(1609.34*parseFloat(value));
-		unit = "miles";
+		unit = 'miles';
 	    }
 
 	    let url = HU.url(Ramadda.getUrl('/map/getisoline'),ARG_ENTRYID,this.getProperty('entryId'));
@@ -50270,16 +50268,16 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		reset();
 
 		if(data.status==400) {
-		    alert("An error occurred:" + data.cause);
+		    alert('An error occurred:' + data.cause);
 		    return;
 		}
 
 		if(data.errors && data.errors.length) {
-		    alert("An error occurred:" + data.errors[0]);
+		    alert('An error occurred:' + data.errors[0]);
 		    return;
 		}
 		if(data.error_description) {
-		    alert("An error occurred:" + data.error_description);
+		    alert('An error occurred:' + data.error_description);
 		    return;
 		}
 		if(data.error) {
@@ -50309,13 +50307,13 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		let glyphType = this.getGlyphType(GLYPH_ISOLINE);
 		isoLine.style = Utils.clone(glyphType.getStyle());
 		this.addFeatures([isoLine]);
-		let name = "Isoline: " + mode;
+		let name = 'Isoline: ' + mode;
 		let icon ='/icons/' + mode+'.png';
 		this.handleNewFeature(isoLine,null,{
 		    name:name,
 		    icon:Ramadda.getUrl(icon),
 		    type:GLYPH_ISOLINE,
-		    legendText:"Mode: " + mode+"\nRange: " + originalValue+" " + unit});
+		    legendText:'Mode: ' + mode+'\nRange: ' + originalValue+' ' + unit});
 		this.showDistances(isoLine.geometry,GLYPH_ISOLINE,true);
 	    };
 
@@ -50541,7 +50539,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		    km = parseFloat(skm.replace(UNIT_M,''))/1000;
 		} else {
 		    if(firstCall) {
-//			console.log('convert:' + value +' unit:' + lastUnit);
+			//			console.log('convert:' + value +' unit:' + lastUnit);
 			return convert(value+lastUnit,false);
 		    }
 		    console.log('unknown unit:' + skm);
@@ -50562,14 +50560,14 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		let p1 = MapUtils.createLonLat(center.lon??center.x, center.lat??center.y);
 		let p2 = Utils.reverseBearing(p1,Utils.isDefined(angle)&& !isNaN(angle)?angle:90+45,ring.km);
 		if(p2==null) {
-		    console.error("Could not create range rings with center:",center,p2,ring.km);
+		    console.error('Could not create range rings with center:',center,p2,ring.km);
 		    return null;
 		}
 		p1 = this.getMap().transformLLPoint(p1);
 		p2 = this.getMap().transformLLPoint(p2);
 		let dist = Utils.distance(p1.lon,p1.lat,p2.lon,p2.lat);
 		let polygon = OpenLayers.Geometry.Polygon.createRegularPolygon({x:p1.lon,y:p1.lat},
-									    dist, 100,0);
+									       dist, 100,0);
 		let _style = $.extend({},style??{strokeWidth:2,strokeColor:'blue',fillColor:COLOR_TRANSPARENT});
 		if(ringStyle['*']) {
 		    $.extend(_style,ringStyle['*']);
@@ -50595,7 +50593,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		let s = $.extend({},labelStyle);
 		if(!isNaN(angle)) {
 		    if(labels && idx<labels.length) {
-			s.label = labels[idx].replace("${d}",skm);
+			s.label = labels[idx].replace('${d}',skm);
 		    } else {
 			s.label=label;
 		    }
@@ -50854,8 +50852,8 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		let tileJson = HU.b('Enter Tile JSON URL:')
 		tileJson +=  HU.formTable();
 		tileJson += HU.formEntryLabel('Tile JSON',
-					       HU.input('',this.cache['tilejson']??'',
-							[ATTR_ID,this.domId('tilejson'),ATTR_SIZE,60]));
+					      HU.input('',this.cache['tilejson']??'',
+						       [ATTR_ID,this.domId('tilejson'),ATTR_SIZE,60]));
 		tileJson+=HU.close(TAG_TABLE);
 
 		let contents = [];
@@ -50870,8 +50868,8 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		let html = HU.boldLabel('Layer') + predefined;
 		setTimeout(()=>{
 		    HU.initSelect2(this.jq('predefined'));
-//		    HU.makeSelectTagPopup('#'+this.domId('predefined'),
-//					  {after:true,icon:true,single:true,showCategories:true});
+		    //		    HU.makeSelectTagPopup('#'+this.domId('predefined'),
+		    //					  {after:true,icon:true,single:true,showCategories:true});
 		},1);
 		let buttons = (type) =>{
 		    return HU.buttons([
@@ -50903,11 +50901,11 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 					       CSS_MARGIN,HU.px(10))], tabs.contents);
 
 		/*
-		    let tabs = HU.div([],HU.b(HU.center(contents[0].label))) +
-			contents[0].contents;
-		    html=HU.div([ATTR_STYLE,HU.css(CSS_MIN_WIDTH,HU.px(600),
-						   CSS_MIN_HEIGHT,HU.px(400),
-						   CSS_MARGIN,HU.px(10))], tabs);
+		  let tabs = HU.div([],HU.b(HU.center(contents[0].label))) +
+		  contents[0].contents;
+		  html=HU.div([ATTR_STYLE,HU.css(CSS_MIN_WIDTH,HU.px(600),
+		  CSS_MIN_HEIGHT,HU.px(400),
+		  CSS_MARGIN,HU.px(10))], tabs);
 		*/
 
 		let dialog = this.mapServerDialog =
@@ -50973,7 +50971,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 				url:data.tiles[0],
 			    };
 			    if(data.attribution && data.attribution_link) {
-				args.legendText = HU.href(data.attribution_link,"Courtesy: "+ data.attribution,
+				args.legendText = HU.href(data.attribution_link,'Courtesy: '+ data.attribution,
 							  [ATTR_TARGET, '_other']);
 			    }
 			    if(data.bounds) {
@@ -50995,7 +50993,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			}
 		    }
 		    //replace the wmts indices with macros
-		    url = url.replace(/\/\d\/\d\/\d/, "/${z}/${y}/${x}");
+		    url = url.replace(/\/\d\/\d\/\d/, '/${z}/${y}/${x}');
 		    loadLayer({
 			name:this.jq('servername').val(),
 			url:url,
@@ -51126,7 +51124,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			    imageUrl = HU.url(Ramadda.getUrl(URL_ENTRY_GET),ARG_ENTRYID,entryId);
 			}
 			if(!imageUrl) {
-			    alert("Selected entry does not have an image");
+			    alert('Selected entry does not have an image');
 			    return;
 			}
 			style.imageUrl = imageUrl;
@@ -51159,7 +51157,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			    if(!attrs.isImage) {
 				url = attrs.thumbnailUrl;
 				if(!url) {
-				    alert("Selected entry does not have an image");
+				    alert('Selected entry does not have an image');
 				    return;
 				}
 			    } else {
@@ -51526,9 +51524,9 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    });
 
 	    query +=');\nout body;';
-//	    console.log('osm query:',query);
+	    //	    console.log('osm query:',query);
 	    this.setOSMLabel(HU.image(icon_progress) +SPACE2+'Searching...');
-	    let url = "https://overpass-api.de/api/interpreter";
+	    let url = 'https://overpass-api.de/api/interpreter';
 	    let callback = data => {
 		if(!data.elements?.length) {
 		    this.setOSMLabel('No locations found',true);
@@ -51539,7 +51537,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		this.setOSMLabel('Found ' + data.elements.length +' locations',true);
 	    };
 	    let  error = error => {
-		console.error("Error fetching data:", error)
+		console.error('Error fetching data:', error)
 		let msg = 'An error has occurred.';
 		if(error.statusText) msg+=' Error:' + error.statusText;
 		this.setOSMLabel(msg);
@@ -51631,7 +51629,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 				     ATTR_CLASS,CLASS_CLICKABLE,
 				     ATTR_TITLE,'Go back'],HU.getIconImage('fas fa-rotate-left'));
 
-		let top = back +' ' + plus+' '+HU.select("",[ATTR_STYLE,HU.css(CSS_MAX_WIDTH,HU.px(500),
+		let top = back +' ' + plus+' '+HU.select('',[ATTR_STYLE,HU.css(CSS_MAX_WIDTH,HU.px(500),
 									       CSS_OVERFLOW_X,OVERFLOW_NONE),
 							     ATTR_ID,this.domId('stac_url')],stacLinks,current,100);
 		top = HU.div([ATTR_STYLE,HU.css(CSS_BORDER_BOTTOM,HU.border(1,'#ddd'),
@@ -51741,11 +51739,11 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		    data.links.forEach(link=>{
 			let url = link.href??link.url??link.link;
 			if(!Utils.stringDefined(url) ||link.rel=='self') return;
-			if(baseUrl.startsWith("http:")  || baseUrl.startsWith("https:")) 
+			if(baseUrl.startsWith('http:')  || baseUrl.startsWith('https:')) 
 			    url = new URL(url,baseUrl).href;
 			let label = link.title;
 			if(!label)
-			    label  = url.replace(/.*\/([^\/]+$)/,"$1");
+			    label  = url.replace(/.*\/([^\/]+$)/,'$1');
 			let href = HU.href(url,HU.getIconImage(ICON_LINK,[],
 							       [ATTR_TITLE,link.summary??'',
 								ATTR_STYLE,HU.css(CSS_FONT_SIZE,HU.pt(9))])+
@@ -51961,7 +51959,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		else if(command=='tofront') _this.changeOrder(true,mapGlyph);		
 		else if(command=='popup')   _this.handleMapGlyphClick(mapGlyph);
 		else if(command=='edit')  _this.editFeatureProperties(mapGlyph,$(this));
-		else if(command=="addisoline")  _this.addIsolineForMarker(mapGlyph);
+		else if(command=='addisoline')  _this.addIsolineForMarker(mapGlyph);
 		else if(command==ID_SELECT) {
 		    if(mapGlyph.isSelected()) 
 			_this.unselectGlyph(mapGlyph);
@@ -52018,7 +52016,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		    buttons.push(HU.span([ATTR_CLASS,CLASS_CLICKABLE,
 					  ATTR_TITLE,'Add Isoline',
 					  ATTR_GLYPH_ID,mapGlyph.getId(),
-					  ATTR_BUTTON_COMMAND,"addisoline"],icon('fa-regular fa-circle-dot')));
+					  ATTR_BUTTON_COMMAND,'addisoline'],icon('fa-regular fa-circle-dot')));
 		}
 	    }
 	    if(buttons.length==0) return '';
@@ -52028,7 +52026,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	},
 	makeListItem:function(mapGlyph,idx) {
 	    let style  = mapGlyph.getStyle()||{};
-	    let line = "";
+	    let line = '';
 	    let type = mapGlyph.getType();
 	    let select = HU.span([ATTR_TITLE,'Click to select',
 				  ATTR_STYLE,HU.css(CSS_PADDING_LEFT,HU.px(0),
@@ -52063,13 +52061,13 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		let attrs = {};
 		let inner;
 		let pointDataUrl = null;
-		let msg = "";
+		let msg = '';
 		if(!match) {
 		    msg = HU.div([],"There doesn't seem to be any map displays defined for this entry");
 		}
 		if(match) {
 		    inner = match[1];
-		    inner = inner.replace(/\n/g," ");
+		    inner = inner.replace(/\n/g,' ');
 		    let dr=/\"data\" *: *new *PointData[^\)]+?\)/g;
 		    dr=/\"data\"\s*:\s*new\s*PointData\s*\((.*?)\)/g;
 		    match  = inner.match(dr);
@@ -52079,9 +52077,9 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			if(match) 
 			    pointDataUrl = match[1];
 		    }
-		    inner = inner.replace(dr,"");
-		    inner = inner.replace(/,\s*\}/g,"}");
-                    inner = inner.replace(/,\s*,/g,",");
+		    inner = inner.replace(dr,'');
+		    inner = inner.replace(/,\s*\}/g,'}');
+                    inner = inner.replace(/,\s*,/g,',');
 		    try {
 			attrs = JSON.parse(inner);
 			if(ff && !attrs.filterFields) attrs.filterFields=ff[1];
@@ -52093,17 +52091,17 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		let skip = ['hereRoutingEnabled','googleRoutingEnabled','canEdit',
 			    'title','bounds','zoomLevel','mapCenter',
 			    'width','height','user','entryIcon','entryId','thisEntryType','fileUrl','popupWidth','popupHeight','divid'];
-		let userInput = "";
+		let userInput = '';
 		for(key in attrs) {
 		    if(skip.includes(key)) continue;
 		    let value  = attrs[key];
 		    if(Array.isArray(value)) continue;
-		    userInput+=key+"=" + value+"\n";
+		    userInput+=key+'=' + value+'\n';
 		}
-		let widget =  msg+HU.textarea("",userInput,[ATTR_ID,this.domId('displayattrs'),
+		let widget =  msg+HU.textarea('',userInput,[ATTR_ID,this.domId('displayattrs'),
 							    ATTR_ROWS,10,
 							    ATTR_COLS, 60]);
-		let andZoom = HU.checkbox(this.domId('andzoom'),[],true,"Zoom to display");
+		let andZoom = HU.checkbox(this.domId('andzoom'),[],true,'Zoom to display');
 		let buttons  =HU.center(HU.div([ATTR_CLASS,HU.classes(CLASS_BUTTON_OK,CLASS_DISPLAY_BUTTON)], LABEL_OK) +
 					SPACE2 +
 					HU.div([ATTR_CLASS,HU.classes(CLASS_BUTTON_CANCEL,CLASS_DISPLAY_BUTTON)], LABEL_CANCEL));
@@ -52113,7 +52111,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		
 		let dialog =  HU.makeDialog({content:widget,
 					     anchor:this.jq(ID_MENU_FILE),
-					     title:"Map Display Attributes",
+					     title:'Map Display Attributes',
 					     header:true,
 					     draggable:true,
 					     remove:false});
@@ -52122,7 +52120,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		    let displayAttrs = this.parseDisplayAttrs(this.jq('displayattrs').val());
 		    displayAttrs.pointDataUrl = pointDataUrl;
 		    let mapGlyph = this.handleNewFeature(null,null,mapOptions);
-		    mapGlyph.addData(displayAttrs,HU.isChecked(this.jq("andzoom")));
+		    mapGlyph.addData(displayAttrs,HU.isChecked(this.jq('andzoom')));
 		    dialog.remove();
 		});
 		dialog.find(HU.dotClass(CLASS_BUTTON_CANCEL)).button().click(()=>{
@@ -52130,9 +52128,9 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		});		
 	    };
 	    let error = text=>{
-		alert("An error occurred:" + text);
+		alert('An error occurred:' + text);
 	    };	    
-	    let url = Ramadda.getUrl("/getwiki");
+	    let url = Ramadda.getUrl('/getwiki');
 	    $.post(url,{
 		entryid:mapOptions.entryId},
 		   callback).fail(error);
@@ -52142,15 +52140,15 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 
 	parseDisplayAttrs:function(val) {
 	    let displayAttrs = {};
-	    let lines =  Utils.split(String(val),"\n",true,true,[]);
+	    let lines =  Utils.split(String(val),'\n',true,true,[]);
 	    lines.forEach(line=>{
-		let toks  =Utils.splitFirst(line,"=");
+		let toks  =Utils.splitFirst(line,'=');
 		if(toks.length==1) {
-		    displayAttrs[toks[0]] = "";
+		    displayAttrs[toks[0]] = '';
 		} else 	if(toks.length>=2) {
 		    let v = toks[1];
-		    if(v=="true") v = true;
-		    else if(v=="false") v = false;			    
+		    if(v=='true') v = true;
+		    else if(v=='false') v = false;			    
 		    displayAttrs[toks[0]] = v;
 		}
 	    });
@@ -52162,11 +52160,11 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    this.glyphListMap = {};
             this.glyphs.forEach((mapGlyph,idx)=>{
 		this.glyphListMap[idx]  = mapGlyph;
-		let clazz = "";
+		let clazz = '';
 		if(mapGlyph.isSelected()) {
-		    clazz+= " " + LIST_SELECTED_CLASS;
+		    clazz+= ' ' + LIST_SELECTED_CLASS;
 		}
-		features+=HU.openTag(TAG_TR,[ATTR_CLASS,LIST_ROW_CLASS+" " + clazz,
+		features+=HU.openTag(TAG_TR,[ATTR_CLASS,LIST_ROW_CLASS+' ' + clazz,
 					     ATTR_VALIGN,ALIGN_TOP,
 					     ATTR_STYLE,HU.css(CSS_BORDER_BOTTOM,HU.border(1,COLOR_LIGHT_GRAY)),
 					     ATTR_GLYPH_ID,mapGlyph.getId()]);
@@ -52183,17 +52181,17 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		let id  = $(this).attr(ATTR_GLYPH_ID);
 		let mapGlyph   = _this.findGlyph(id);
 		if(!mapGlyph) {
-		    console.error("No map glyph from id:" + id);
+		    console.error('No map glyph from id:' + id);
 		    return;
 		}
 		mapGlyph.setVisible(HU.isChecked($(this)),true);
 	    });
-	    this.jq(ID_LIST).find(".imdv-feature").click(function(event) {
+	    this.jq(ID_LIST).find('.imdv-feature').click(function(event) {
 		let clazz  = LIST_SELECTED_CLASS;
 		let id  = $(this).attr(ATTR_GLYPH_ID);
 		let mapGlyph   = _this.findGlyph(id);
 		if(!mapGlyph) {
-		    console.error("No map glyph from id:" + id);
+		    console.error('No map glyph from id:' + id);
 		    return;
 		}
 		if (event.shiftKey) {
@@ -52503,7 +52501,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	makeColorBar:function(domId) {
 	    let colors = Utils.split('transparent,#ff0000,#ffa500,#ffff00,#fffeec,#008000,#0000ff,#4b0082,#ee82ee,#ffffff,#000000,#cd5c5c,#f08080,#fa8072,#e9967a,#ffa07a,#dc143c,#ff0000,#b22222,#8b0000,#ffc0cb,#ffb6c1,#ff69b4,#ff1493,#c71585,#db7093,#ff7f50,#ff6347,#ff4500,#ff8c00,#ffa500,#ffd700,#ffff00,#ffffe0,#fffacd,#fafad2,#ffefd5,#ffe4b5,#ffdab9,#eee8aa,#f0e68c,#bdb76b,#e6e6fa,#d8bfd8,#dda0dd,#ee82ee,#da70d6,#ff00ff,#ff00ff,#ba55d3,#9370db,#663399,#8a2be2,#9400d3,#9932cc,#8b008b,#800080,#4b0082,#6a5acd,#483d8b,#7b68ee,#adff2f,#7fff00,#7cfc00,#00ff00,#32cd32,#98fb98,#90ee90,#00fa9a,#00ff7f,#3cb371,#2e8b57,#228b22,#006400,#9acd32,#6b8e23,#808000,#556b2f,#66cdaa,#8fbc8f,#20b2aa,#008b8b,#008080,#00ffff,#00ffff,#e0ffff,#afeeee,#7fffd4,#40e0d0,#48d1cc,#00ced1,#5f9ea0,#4682b4,#b0c4de,#b0e0e6,#add8e6,#87ceeb,#87cefa,#00bfff,#1e90ff,#6495ed,#7b68ee,#4169e1,#0000ff,#0000cd,#00008b,#000080,#191970,#fff8dc,#ffebcd,#ffe4c4,#ffdead,#f5deb3,#deb887,#d2b48c,#bc8f8f,#f4a460,#daa520,#b8860b,#cd853f,#d2691e,#8b4513,#a0522d,#a52a2a,#800000,#fffafa,#f0fff0,#f5fffa,#f0ffff,#f0f8ff,#f8f8ff,#f5f5f5,#fff5ee,#f5f5dc,#fdf5e6,#fffaf0,#fffff0,#faebd7,#faf0e6,#fff0f5,#ffe4e1,#dcdcdc,#d3d3d3,#c0c0c0,#a9a9a9,#808080,#696969,#778899,#708090,#2f4f4f',',');
 
-	    let bar = "";
+	    let bar = '';
 	    let cnt = 0;
 	    colors.forEach(color=>{
 		bar += HU.div([ATTR_TITLE,color,
@@ -52530,13 +52528,13 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		if(p=='') return {value:'',label:'None'};
 		return {value:p,label:p};
 	    });
-	    return  HU.select("",[ATTR_ID,domId],opts,v);
+	    return  HU.select('',[ATTR_ID,domId],opts,v);
 	},
 
 
 	makeStyleForm:function(style,mapGlyph,args) {
 	    args = args??{};
-	    let html = "";
+	    let html = '';
 	    let props;
 	    let values = {};
 	    html +=HU.formTable();
@@ -52566,12 +52564,12 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    }
 
 	    
-	    if(props.includes("entryId") && !props.includes("wikiText")) props.push("wikiText");
-	    if(!props.includes("wikiText") && !props.includes("text") && !props.includes("popupText")) {
-		props.push("popupText");
+	    if(props.includes('entryId') && !props.includes('wikiText')) props.push('wikiText');
+	    if(!props.includes('wikiText') && !props.includes('text') && !props.includes('popupText')) {
+		props.push('popupText');
 	    }
-	    if(mapGlyph && mapGlyph.isGroup() &&  !props.includes("popupText")) {
-		props.push("popupText");
+	    if(mapGlyph && mapGlyph.isGroup() &&  !props.includes('popupText')) {
+		props.push('popupText');
 	    }
 
 
@@ -52589,7 +52587,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 
 	    props.forEach(prop=>{
 		let shared = true;
-		let id = "glyphedit_" + prop;
+		let id = 'glyphedit_' + prop;
 		let domId = this.domId(id);
 		if(notProps.includes(prop)) return;
 		let header = headers[prop];
@@ -52604,14 +52602,14 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		if(strip) label = label.replace(strip,'');
 		label =  Utils.makeLabel(label);		
 		if(prop.endsWith('_cleared')) return;
-		if(prop=="pointRadius") label = "Size";
+		if(prop=='pointRadius') label = 'Size';
 		let widget;
 		let extra ='';
 		if(prop=='externalGraphic' || prop.indexOf('ExternalGraphic')>=0 || prop=='childIcon') {
 		    //		    shared = false;
-		    label="Marker"
+		    label='Marker'
 		    if(prop=='childIcon') label = 'Child Entry Icon';
-		    let options = "";
+		    let options = '';
 		    let graphic = values[prop];
 		    if(!Utils.isDefined(graphic))
 			graphic = this.getExternalGraphic();
@@ -52620,8 +52618,8 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 				      ATTR_STYLE,HU.css(CSS_MARGIN_LEFT,HU.px(5),
 							CSS_DISPLAY,DISPLAY_INLINE_BLOCK),
 				      'icon-property',prop,
-				      ATTR_ID,this.domId(prop+"_icons")],'Loading...');
-		    widget = HU.hidden("",graphic,[ATTR_ID,domId]) +
+				      ATTR_ID,this.domId(prop+'_icons')],'Loading...');
+		    widget = HU.hidden('',graphic,[ATTR_ID,domId]) +
 			HU.open(TAG_TABLE) + HU.open(TAG_TR,[ATTR_VALIGN,ALIGN_TOP]) +
 			HU.open(TAG_TD,[ATTR_WIDTH,HU.perc(1)]) +
 			HU.image(graphic,[ATTR_WIDTH,HU.px(24),ATTR_ID,this.domId(prop+'_image')]) +
@@ -52629,30 +52627,30 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			div +HU.close(TAG_TD, TAG_TR, TAG_TABLE);
 		} else {
 		    let v = values[prop];
-		    if(!Utils.isDefined(v) && prop!="wikiText") {
-			let propFunc = "get" + prop[0].toUpperCase()+prop.substring(1);
+		    if(!Utils.isDefined(v) && prop!='wikiText') {
+			let propFunc = 'get' + prop[0].toUpperCase()+prop.substring(1);
 			v = this[propFunc]?this[propFunc]():this.getProperty(prop);
 		    }
-		    let size = "20";
+		    let size = '20';
 		    let rows = 1;
-		    if(prop=="label") {
-			size="80";
+		    if(prop=='label') {
+			size='80';
 			if(mapGlyph.attrs.labelTemplate) {
 			    v= mapGlyph.attrs.labelTemplate;
 			}
-			widget =  HU.textarea("",v,[ATTR_ID,domId,ATTR_ROWS,3,ATTR_COLS, 60]);
+			widget =  HU.textarea('',v,[ATTR_ID,domId,ATTR_ROWS,3,ATTR_COLS, 60]);
 			if(mapGlyph.isEntry()) {
-			    widget+=HU.br() +HU.checkbox(this.domId("useentrylabel"),[],mapGlyph.getUseEntryLabel(),"Use label from entry");
+			    widget+=HU.br() +HU.checkbox(this.domId('useentrylabel'),[],mapGlyph.getUseEntryLabel(),'Use label from entry');
 			}
-		    } else if(prop=="popupText") {
+		    } else if(prop=='popupText') {
 			return;
 			//skip this
-		    } else if(prop=="wikiText"|| prop=="text") {
-			size="80"
+		    } else if(prop=='wikiText'|| prop=='text') {
+			size='80'
 			let icons = this.getUsedMarkers();
-			widget =  HU.textarea("",v||"",[ATTR_ID,domId,ATTR_ROWS,5,ATTR_COLS, 60]);
+			widget =  HU.textarea('',v||'',[ATTR_ID,domId,ATTR_ROWS,5,ATTR_COLS, 60]);
 			if(icons.length>0) {
-			    let hdr = HU.boldLabel("Add icon");
+			    let hdr = HU.boldLabel('Add icon');
 			    icons.forEach(icon=>{
 				hdr+=HU.span([ATTR_CLASS,
 					      HU.classes(CLASS_CLICKABLE,'ramadda-icons-recent'),
@@ -52662,32 +52660,32 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			    });
 			    widget = HU.div([],hdr)+widget;
 			}
-		    } else if(prop=="strokeDashstyle") {
+		    } else if(prop=='strokeDashstyle') {
 			let values=['solid','dot','dash','dashdot','longdash','longdashdot'];
 
-			widget = HU.select("",[ATTR_ID,domId],values,v);
+			widget = HU.select('',[ATTR_ID,domId],values,v);
 			widget+=HU.boldLabel('Or custom') +
-			    HU.input("",values.includes(v)?'':v,[ATTR_ID,
+			    HU.input('',values.includes(v)?'':v,[ATTR_ID,
 								 this.domId(id+'_extra'),
 								 ATTR_PLACEHOLDER,'line space line space',
 								 ATTR_SIZE,16])+
 			    SPACE+
 			    'e.g. 5 5 20 20';			    
-		    } else if(prop=="strokeLinecap") {
-			widget = HU.select("",[ATTR_ID,domId],['butt','round','square'],v);
-		    } else if(prop=="fontWeight") {
-			widget = HU.select("",[ATTR_ID,domId],["normal","bold","lighter","bolder","100","200","300","400","500","600","700","800","900"],v);
- 		    } else if(prop=="fontStyle") {
-			widget = HU.select("",[ATTR_ID,domId],["normal","italic"],v);			
+		    } else if(prop=='strokeLinecap') {
+			widget = HU.select('',[ATTR_ID,domId],['butt','round','square'],v);
+		    } else if(prop=='fontWeight') {
+			widget = HU.select('',[ATTR_ID,domId],['normal','bold','lighter','bolder','100','200','300','400','500','600','700','800','900'],v);
+ 		    } else if(prop=='fontStyle') {
+			widget = HU.select('',[ATTR_ID,domId],['normal','italic'],v);			
 		    } else if(prop=='textBackgroundShape') {
 			widget = HU.select('',[ATTR_ID,domId],['rectangle','circle','ellipse'],v);
 		    } else {
-			if(prop == "pointRadius") {
-			    label="Size";
+			if(prop == 'pointRadius') {
+			    label='Size';
 			} 
-			if(prop=="textBackgroundFillOpacity" || prop=="textBackgroundPadding" || prop=="strokeWidth" || prop=="pointRadius" || prop=="fontSize" || prop=="imageOpacity" || prop=='dotSize') size="4";
-			else if(prop=="fontFamily") size="60";
-			else if(prop.toLowerCase().indexOf('url')>=0) size="60";
+			if(prop=='textBackgroundFillOpacity' || prop=='textBackgroundPadding' || prop=='strokeWidth' || prop=='pointRadius' || prop=='fontSize' || prop=='imageOpacity' || prop=='dotSize') size='4';
+			else if(prop=='fontFamily') size='60';
+			else if(prop.toLowerCase().indexOf('url')>=0) size='60';
 			else if(prop=='imagecss') {
 			    label = 'Image CSS';
 			    size='60';
@@ -52717,12 +52715,12 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			    extra += HU.href('https://developer.mozilla.org/en-US/docs/Web/CSS/transform','Help',
 					     [ATTR_TARGET,'_help']);
 			}
-			if(prop.indexOf("Color")>=0) {
-			    widget =  HU.input("",v,[ATTR_CLASS,CLASS_IMDV_COLOR,
+			if(prop.indexOf('Color')>=0) {
+			    widget =  HU.input('',v,[ATTR_CLASS,CLASS_IMDV_COLOR,
 						     ATTR_ID,domId,
 						     ATTR_SIZE,8]);
 			    widget+=SPACE1;
-			    widget +=  HU.input("",v,[ATTR_STYLE,HU.css(CSS_BORDER_RADIUS,'var(--default-radius)'),
+			    widget +=  HU.input('',v,[ATTR_STYLE,HU.css(CSS_BORDER_RADIUS,'var(--default-radius)'),
 						      ATTR_TYPE,'color',
 						      ATTR_BASEID,domId,
 						      ATTR_CLASS,'ramadda-imdv-color-hidden',
@@ -52740,15 +52738,15 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 						    HU.space(2)+widget;
 						    //			    widget  = HU.table([ATTR_CELLPADDING,'0',ATTR_CELLSPACING,'0'],HU.tr([ATTR_VALIGN,ALIGN_TOP],HU.tds([],[widget,bar])));
 						    */
-			} else if(prop=="labelAlign") {
+			} else if(prop=='labelAlign') {
 			    html +=HU.formTableClose();
 			    html +=HU.formTable();			    
 			    //lcr tmb
-			    let items = [["lt","Left Top"],["ct","Center Top"],["rt","Right Top"],
-					 ["lm","Left Middle"],["cm","Center Middle"],["rm","Right Middle"],
-					 ["lb","Left Bottom"],["cb","Center Bottom"],["rb","Right Bottom"]];
-			    widget =  HU.select("",[ATTR_ID,domId],items,v);			
-			} else if(prop=="showLabels") {
+			    let items = [['lt','Left Top'],['ct','Center Top'],['rt','Right Top'],
+					 ['lm','Left Middle'],['cm','Center Middle'],['rm','Right Middle'],
+					 ['lb','Left Bottom'],['cb','Center Bottom'],['rb','Right Bottom']];
+			    widget =  HU.select('',[ATTR_ID,domId],items,v);			
+			} else if(prop=='showLabels') {
 			    widget = HU.checkbox(domId,[],v);
 			} else if(prop=='graphicName') {
 			    label = 'Graphic';
@@ -52758,29 +52756,29 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 				if(p=='') return {value:'',label:'None'};
 				return {value:p,label:p};
 			    });
-			    widget =  HU.select("",[ATTR_ID,domId],opts,v);			
+			    widget =  HU.select('',[ATTR_ID,domId],opts,v);			
 			} else if(prop=='fillPattern') {
 			    widget = this.getFillPatternSelect(domId,v);
 			    setTimeout(()=>{
 				HU.makeSelectTagPopup('#'+domId,{after:true,icon:true,single:true});
 			    },1);
 			} else if(prop.indexOf('Radius')>=0 ||
-				  prop.indexOf("Width")>=0 ||
-				  prop.indexOf("Padding")>=0 ||
-				  prop.indexOf("Offset")>=0 ||
-				  prop=="rotation") {
-			    let isRotation = prop=="rotation";
+				  prop.indexOf('Width')>=0 ||
+				  prop.indexOf('Padding')>=0 ||
+				  prop.indexOf('Offset')>=0 ||
+				  prop=='rotation') {
+			    let isRotation = prop=='rotation';
 			    let isOffset = prop.indexOf('Offset')>=0;
 			    if(!Utils.isDefined(v)) {
 				v=isRotation?0:1;
-			    } else if(v==="") {
+			    } else if(v==='') {
 				v=isRotation?0:1;
 			    }
 			    let min  = isRotation?-360:(isOffset?-50:0);
 			    let max = isRotation?360:50;
 			    let size = 4;
-			    if(prop.indexOf("Offset")>=0) size=8;
-			    widget =  HU.input("",v,[ATTR_ID,domId,ATTR_SIZE,size])+HU.space(4) +
+			    if(prop.indexOf('Offset')>=0) size=8;
+			    widget =  HU.input('',v,[ATTR_ID,domId,ATTR_SIZE,size])+HU.space(4) +
 				
 			    HU.div([ATTR_SLIDER_MIN,min,
 				    ATTR_SLIDER_MAX,max,
@@ -52790,11 +52788,11 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 				    ATTR_ID,domId+'_slider',
 				    ATTR_CLASS,CLASS_SLIDER,
 				    ATTR_STYLE,HU.css(CSS_DISPLAY,DISPLAY_INLINE_BLOCK,
-						      CSS_WIDTH,HU.px(200))],"");
+						      CSS_WIDTH,HU.px(200))],'');
 
-			} else if(prop.toLowerCase().indexOf("opacity")>=0) {
-			    if(!v || v=="") v= 1;
-			    widget =  HU.input("",v,[ATTR_ID,domId,ATTR_SIZE,4])+HU.space(4) +
+			} else if(prop.toLowerCase().indexOf('opacity')>=0) {
+			    if(!v || v=='') v= 1;
+			    widget =  HU.input('',v,[ATTR_ID,domId,ATTR_SIZE,4])+HU.space(4) +
 				HU.div([ATTR_SLIDER_MIN,0,
 					ATTR_SLIDER_MAX,1,
 					ATTR_SLIDER_VALUE,v,
@@ -52802,13 +52800,13 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 					ATTR_ID,domId+'_slider',
 					ATTR_CLASS,CLASS_SLIDER,
 					ATTR_STYLE,HU.css(CSS_DISPLAY,DISPLAY_INLINE_BLOCK,
-							  CSS_WIDTH,HU.px(200))],"");
+							  CSS_WIDTH,HU.px(200))],'');
 			} else  if (rows>1) {
 			    widget =
-				HU.textarea("",v,[ATTR_ID,this.domId(id),ATTR_ROWS,rows,ATTR_COLS,size]);
+				HU.textarea('',v,[ATTR_ID,this.domId(id),ATTR_ROWS,rows,ATTR_COLS,size]);
 
 			} else {
-			    widget =  HU.input("",v,[ATTR_ID,this.domId(id),ATTR_SIZE,size]);
+			    widget =  HU.input('',v,[ATTR_ID,this.domId(id),ATTR_SIZE,size]);
 			}
 		    }
 		}
@@ -52827,7 +52825,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    html = HU.div([ATTR_CLASS,'imdv-form',
 			   ATTR_STYLE,HU.css(CSS_MAX_HEIGHT,HU.px(450),
 					     CSS_BORDER_TOP,CSS_BASIC_BORDER,
-					     CSS_OVERFLOW_Y,"scroll",
+					     CSS_OVERFLOW_Y,'scroll',
 					     CSS_MARGIN_BOTTOM,HU.px(5))], html);
 	    return {props:props,html:html};
 	},
@@ -52869,10 +52867,10 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			    tick+slider);
 
 	    let clear = HU.div([ATTR_TITLE,'Clear range values',
-				 ATTR_STYLE,HU.css(CSS_MARGIN_LEFT,HU.px(10), CSS_MARGIN_TOP,HU.px(15)),
-				 ATTR_CLASS,CLASS_CLICKABLE,
-				 ATTR_ID,this.domId(ID_LEVEL_RANGE_CLEAR)],
-				HU.getIconImage('fas fa-delete-left'));
+				ATTR_STYLE,HU.css(CSS_MARGIN_LEFT,HU.px(10), CSS_MARGIN_TOP,HU.px(15)),
+				ATTR_CLASS,CLASS_CLICKABLE,
+				ATTR_ID,this.domId(ID_LEVEL_RANGE_CLEAR)],
+			       HU.getIconImage('fas fa-delete-left'));
 
 	    let sample1 = HU.div([ATTR_STYLE,HU.css(CSS_POSITION,POSITION_ABSOLUTE,CSS_LEFT,HU.px(0),
 						    CSS_BOTTOM,HU.px(0))],
@@ -52919,17 +52917,17 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    let blocks;
 	    if(mapGlyph&&mapGlyph.isData()) {
 		let menuAttrs  = mapGlyph?.displayInfo?.display?mapGlyph.displayInfo.display.getWikiEditorTags():null;
-		let menuBar = "";
+		let menuBar = '';
 		if(menuAttrs) {
 		    blocks = getWikiEditorMenuBlocks(menuAttrs,true);
 		    let ctItems =  Utils.getColorTablePopup({itemize:true});
-		    blocks.push({title:"Color table",items:ctItems});
-		    //		    menuBar =getWikiEditorMenuBar(blocks,this.domId("displayattrsmenubar"));
+		    blocks.push({title:'Color table',items:ctItems});
+		    //		    menuBar =getWikiEditorMenuBar(blocks,this.domId('displayattrsmenubar'));
 		    let cnt = 0
 		    let items = [];
 		    let seen = {};
 		    blocks.forEach((block,idx)=>{
-			if(typeof block=="string") {
+			if(typeof block=='string') {
 			    return;
 			}
 			if(block.items.length==0) return
@@ -52937,23 +52935,23 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			seen[block.title] = true;
 			items.push(HU.div([ATTR_CLASS,CLASS_CLICKABLE,'blockidx',idx], block.title));
 		    });
-		    menuBar = HU.div([],HU.b("Add:"))+HU.div([ATTR_ID,this.domId('displayattrsmenubar'),
+		    menuBar = HU.div([],HU.b('Add:'))+HU.div([ATTR_ID,this.domId('displayattrsmenubar'),
 							      ATTR_STYLE,HU.css(CSS_MARGIN_LEFT,HU.px(5),
 										CSS_MAX_HEIGHT,HU.px(300),
 										CSS_OVERFLOW_Y,OVERFLOW_AUTO)],
-							     Utils.join(items,""));
+							     Utils.join(items,''));
 		}
 		let displayAttrs = mapGlyph.getDisplayAttrs();
-		let attrs = "";
+		let attrs = '';
 		Object.keys(displayAttrs).sort().forEach(key=>{
 		    if(Utils.isDefined(displayAttrs[key])) {
-			attrs+=key+"="+ displayAttrs[key]+"\n";
+			attrs+=key+'='+ displayAttrs[key]+'\n';
 		    }
 		});
-		let textarea = HU.textarea("",attrs,[ATTR_ID,this.domId('displayattrs'),
+		let textarea = HU.textarea('',attrs,[ATTR_ID,this.domId('displayattrs'),
 						     ATTR_ROWS,15,
 						     ATTR_COLS, 60]);
-		content.push({header:"Display Properties", contents: HU.div([],'One per line')+HU.hbox([textarea, menuBar])});
+		content.push({header:'Display Properties', contents: HU.div([],'One per line')+HU.hbox([textarea, menuBar])});
 	    }// else {
 	    let r =  this.makeStyleForm(style,mapGlyph,{isGroup:true});
 	    let div =
@@ -52963,7 +52961,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 						      [ATTR_ID,this.domId(ID_STYLE_DIALOG_ACTIVE)],
 						      false,
 						      'Active'))) +r.html;
-	    content.push({header:"Style",contents:HU.div([ATTR_ID,
+	    content.push({header:'Style',contents:HU.div([ATTR_ID,
 							  this.domId(ID_STYLE_DIALOG)],div)});
 	    props = r.props;
 	    //	    }
@@ -52988,13 +52986,13 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    html+=buttons;
 	    html  = HU.div([ATTR_STYLE,HU.css(CSS_MIN_WIDTH,HU.px(700),
 					      CSS_MIN_HEIGHT,HU.px(400)),
-			    ATTR_CLASS,"wiki-editor-popup"], html);
+			    ATTR_CLASS,'wiki-editor-popup'], html);
 	    this.map.ignoreKeyEvents = true;
 	    let anchor = this.jq(ID_MENU_FILE);
 	    if(anchor.length==0) {
 		anchor = _anchor;
 	    }
-	    let dialog = HU.makeDialog({content:html,anchor:anchor,title:"Map Properties" + (mapGlyph?": "+mapGlyph.getName():""),header:true,draggable:true,resizable:true});
+	    let dialog = HU.makeDialog({content:html,anchor:anchor,title:'Map Properties' + (mapGlyph?': '+mapGlyph.getName():''),header:true,draggable:true,resizable:true});
 	    if(accord) 
 		accord.init();
 	    if(mapGlyph)
@@ -53054,12 +53052,12 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		}
 	    });
 	    /*
-	    this.jq(ID_STYLE_DIALOG).find(TAG_INPUT).keypress(function(event) {
-		if(Utils.isReturnKey(event)) {
-//		    ifApply();
-		}
-		});
-		*/
+	      this.jq(ID_STYLE_DIALOG).find(TAG_INPUT).keypress(function(event) {
+	      if(Utils.isReturnKey(event)) {
+	      //		    ifApply();
+	      }
+	      });
+	    */
 
 	    dialog.find(HU.dotClass('imdv-style-suffix')).click(function() {
 		let prop = $(this).attr(ATTR_PROPERTY);
@@ -53090,7 +53088,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    this.initLevelRangeSlider();	    
 	    this.jq('displayattrsmenubar').find('.' + CLASS_CLICKABLE).click(function() {
 		let block = blocks[$(this).attr('blockidx')];
-		let sub = Utils.join(block.items,"");
+		let sub = Utils.join(block.items,'');
 		sub = HU.div([ATTR_STYLE,HU.css(CSS_MAX_HEIGHT,HU.px(200),
 						CSS_OVERFLOW_Y,OVERFLOW_AUTO)], sub);
 		
@@ -53100,14 +53098,14 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 					    draggable:true,modal:false});						    
 		let insert = line=>{
 		    if(!line) return
-		    line = line.trim()+"\n";
+		    line = line.trim()+'\n';
 		    let v = _this.jq('displayattrs').val().trim();
-		    if(v!="") v  +="\n";
+		    if(v!='') v  +='\n';
 		    v =v+line;
 		    _this.jq('displayattrs').val(v);
 		};
 		dialog.find('[colortable]').click(function() {
-		    insert("colorTable="+$(this).attr(ATTR_COLORTABLE));
+		    insert('colorTable='+$(this).attr(ATTR_COLORTABLE));
 		    dialog.remove();
 		});
 		dialog.find(HU.dotClass(CLASS_MENU_ITEM)).click(function() {
@@ -53168,8 +53166,8 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 								 CSS_BACKGROUND,COLOR_TRANSPARENT)]));
 			
 			canvas = document.getElementById(_this.domId('clippath_canvas'));
-			ctx = canvas.getContext("2d");
-			ctx.strokeStyle= "blue";
+			ctx = canvas.getContext('2d');
+			ctx.strokeStyle= 'blue';
 			ctx.lineWidth=1;
 		    });
 
@@ -53382,7 +53380,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    }
 
 	    if(used.length>0) {
-		let html = HU.b("Recent: ");
+		let html = HU.b('Recent: ');
 		used.forEach(icon=>{
 		    html+=HU.span([ATTR_CLASS,HU.classes(CLASS_CLICKABLE,'ramadda-icons-recent'),
 				   'icon',icon],
@@ -53399,9 +53397,9 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    //because if we use the CDN icon in the data icon canvas we get an security error
 	    HU.getEmojis(emojis=>{
 		let prefix = HU.getUniqueId('icons_');
-		let html = "";
+		let html = '';
 		emojis.forEach(cat=>{
-		    if(html!="") html+=HU.close(TAG_DIV);
+		    if(html!='') html+=HU.close(TAG_DIV);
 		    html+=HU.open(TAG_DIV,[ATTR_CLASS,'ramadda-imdv-image-category']);
 		    html+=HU.div([ATTR_CLASS,'ramadda-imdv-image-category-label'],HU.b(cat.name));
 		    cat.images.forEach(image=>{
@@ -53423,7 +53421,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 				   CSS_WIDTH,HU.px(400),
 				   CSS_MAX_HEIGHT,HU.px(200),
 				   CSS_OVERFLOW_Y,OVERFLOW_AUTO)], html);
-		html = HU.input("","",[ATTR_ID,prefix+'_search',
+		html = HU.input('','',[ATTR_ID,prefix+'_search',
 				       ATTR_PLACEHOLDER,LABEL_SEARCH,
 				       ATTR_SIZE,30]) +' ' +
 		    HU.span([ATTR_CLASS,HU.classes(CLASS_CLICKABLE,'ramadda-imdv-image-delete')],'Clear')+
@@ -53436,7 +53434,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		    apply('',true);
 		});
 		icons.find('.ramadda-imdv-image-add').button().click(()=>{
-		    let url = prompt("Image URL:");
+		    let url = prompt('Image URL:');
 		    if(!url) return;
 		    apply(url);
 		});		
@@ -53488,21 +53486,21 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	},	    
 
 	doSaveAs: function() {
-	    let name = prompt("New entry name:");
+	    let name = prompt('New entry name:');
 	    if(!name) return;
 	    let args = {
 		name:name,
-		type:"geo_editable_json",
-		group:this.getProperty("parentEntryId"),
-		authtoken:this.getProperty("authToken"),
-		response:"json"
+		type:'geo_editable_json',
+		group:this.getProperty('parentEntryId'),
+		authtoken:this.getProperty('authToken'),
+		response:'json'
 	    }
-	    let url = Ramadda.getUrl("/entry/change");
+	    let url = Ramadda.getUrl('/entry/change');
             $.post(url, args, (result) => {
 		if(result.entries && result.entries.length) {
-		    this.setProperty("entryId",result.entries[0]);
+		    this.setProperty('entryId',result.entries[0]);
 		    this.doSave();
-		    this.showMessage("Saved");
+		    this.showMessage('Saved');
 		    return
 		}
 		this.clearFeatureChanged();
@@ -53512,29 +53510,29 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		    this.showMessage(result.message);
 		}
 	    }).fail(function(jqxhr, textStatus, error) {
-		console.log("fail:" + result);
-		this.showMessage("failed to save map:" + textStatus +" " + error);
+		console.log('fail:' + result);
+		this.showMessage('failed to save map:' + textStatus +' ' + error);
 	    });
 	},
 	doSave: function() {
 	    let _this = this;
-	    if(this.getProperty("thisEntryType")!="geo_editable_json" &&
-	       this.getProperty("thisEntryType")!="geo_imdv") {
-		this.showMessage("Entry is not the correct type");
+	    if(this.getProperty('thisEntryType')!='geo_editable_json' &&
+	       this.getProperty('thisEntryType')!='geo_imdv') {
+		this.showMessage('Entry is not the correct type');
 		return;
 	    }
-	    let entryId = this.getProperty("entryId");
+	    let entryId = this.getProperty('entryId');
 	    let json = this.makeJson();
 	    
-//	    console.log(json);
-	    let url = Ramadda.getUrl("/entry/setfile"); 
+	    //	    console.log(json);
+	    let url = Ramadda.getUrl('/entry/setfile'); 
 	    let formdata = new FormData();
 	    formdata.append(ARG_ENTRYID,entryId);
-	    formdata.append(ARG_AUTHTOKEN,this.getProperty("authToken"));	    
+	    formdata.append(ARG_AUTHTOKEN,this.getProperty('authToken'));	    
 	    formdata.append(ARG_FILE,json);
 	    let bounds = this.getFullBounds(true);
 	    if(bounds) {
-		formdata.append("bounds",bounds.top+"," + bounds.left+","+bounds.bottom+","+bounds.right);
+		formdata.append('bounds',bounds.top+',' + bounds.left+','+bounds.bottom+','+bounds.right);
 	    }
 	    $.ajax({
 		url: url,
@@ -53553,7 +53551,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		    }
 		}
 	    }).fail(function(jqxhr, textStatus, error) {
-		_this.showMessage("failed to save map:" + textStatus +" " + error);
+		_this.showMessage('failed to save map:' + textStatus +' ' + error);
 	    });
 	},
 	loadIMDVUrl:function(url, finish,parentGlyph) {
@@ -53562,7 +53560,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		cache:false,
                 dataType: 'text',
                 success: (data) => {
-		    if(data=="") data="[]";
+		    if(data=='') data='[]';
 		    let json = JSON.parse(data);
 		    this.loadIMDVJson(json,this.map,parentGlyph);
 		    if(finish) finish();
@@ -53576,7 +53574,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	doImport: function() {
 	    let callback = (entryId) =>{
 		let url = HU.url(Ramadda.getUrl(URL_ENTRY_GET),ARG_ENTRYID,entryId);
-		this.showProgress("Importing map...");
+		this.showProgress('Importing map...');
 		let finish = ()=>{
 		    this.clearMessage2();
 		    this.getMap().clearAllProgress();
@@ -53589,7 +53587,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			 'eventSourceId':this.domId(ID_MENU_FILE),
 			 typeLabel:'IMDV Entries'};
 	    this.selector = RamaddaUtils.selectCreate(null,
-						      HU.getUniqueId(""),"",false,
+						      HU.getUniqueId(''),'',false,
 						      ARG_ENTRYID,this.getProperty('entryId'),
 						      'geo_imdv',null,props);
 
@@ -53598,7 +53596,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 
 	doDownload: function() {
 	    let json = this.makeJson();
-	    Utils.makeDownloadFile("imdvmap.json",json);
+	    Utils.makeDownloadFile('imdvmap.json',json);
 	},
 	makeJson: function() {
 	    let _this = this;
@@ -53732,7 +53730,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    }
 	    let glyphType = this.getGlyphType(type);
 	    if(!glyphType) {
-		console.log("no type:" + type,jsonObject);
+		console.log('no type:' + type,jsonObject);
 		return null;
 	    }
 	    let style = $.extend({},glyphType.getStyle());
@@ -53783,7 +53781,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    }  		
 	    let points=jsonObject.points;
 	    if(!points || points.length==0) {
-		console.dir("No points defined for glyph:", glyphType.type);
+		console.dir('No points defined for glyph:', glyphType.type);
 		console.dir(jsonObject);
 		return null;
 	    }
@@ -53792,12 +53790,12 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		let mapGlyph = new MapGlyph(this,mapOptions.type, mapOptions, null,style,true,jsonObject);
 		return mapGlyph;
 	    } catch(err) {
-		this.handleError("Error creating glyph",err);
+		this.handleError('Error creating glyph',err);
 		console.log(err);
 	    }
 	    
 
-	    console.log("Couldn't make feature:" + mapOptions.type);
+	    console.log('Could not make feature:' + mapOptions.type);
 	    return null;
 	},
 
@@ -53878,7 +53876,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		{value:'zoomPanEnabled=false',
 		 label:'Enable zoom/pan'},	 
 		{value:'wrapDateLine=false',
-		 label:"Don't wrap date line"},
+		 label:'Do not wrap date line'},
 		PROP_CURRENTLOCATION_ADD+'=true',
 		{value:'centerOnCurrentLocation=true',
 		 label:'Center on current location'},
@@ -53888,7 +53886,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		{value:'graticuleStyle=strokeColor:#000,strokeWidth:1,strokeDashstyle:dot',
 		 label:'Graticule style'},
 		...IMDV_PROPERTY_HINTS,
-];
+	    ];
 	    let help = HU.boldLabel('Add property') +
 		HU.span([ATTR_ID,this.domId('propsearch')]) +
 		this.makeSideHelp(lines,
@@ -53951,8 +53949,8 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		    console.log('changed');
 		    min = this.jq(ID_LEVEL_RANGE_MIN).val();
 		    max = this.jq(ID_LEVEL_RANGE_MAX).val();
-		    if(min=="") min = null;
-		    if(max=="") max = null;	
+		    if(min=='') min = null;
+		    if(max=='') max = null;	
 		    this.setMapProperty(PROP_LEVELRANGE_RANGE, {min:min,max:max});
 		}
 		if(this.jq(ID_LEVEL_RANGE_CHANGED).val()=='cleared') {
@@ -53996,8 +53994,8 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    if(Utils.stringDefined(gratStyle)) {
 		try {
 		    let tmp = {};
-		    gratStyle.split(",").forEach(tok=>{
-			let toks =tok.split(":");
+		    gratStyle.split(',').forEach(tok=>{
+			let toks =tok.split(':');
 			if(toks.length==2) {
 			    let prop = toks[0].trim();
 			    let v =toks[1].trim();
@@ -54007,7 +54005,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		    });
 		    gratStyle=tmp;
 		} catch(err) {
-		    console.log("Error parsing graticule style:" + gratStyle +"\n\terror:" + err);
+		    console.log('Error parsing graticule style:' + gratStyle +'\n\terror:' + err);
 		    gratStyle;
 		}
 	    }
@@ -54091,21 +54089,21 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	},
 	showFileMenu: function(button) {
 	    let _this = this;
-	    let html ="";
+	    let html ='';
 	    let div = HU.div([ATTR_CLASS,CLASS_MENU_DIVIDER]);
 	    if(this.canEdit()) {
-		html +=this.menuItem(this.domId(ID_SAVE),"Save",'S');
+		html +=this.menuItem(this.domId(ID_SAVE),'Save','S');
 	    }
-	    html+= this.menuItem(this.domId(ID_DOWNLOAD),"Download")
+	    html+= this.menuItem(this.domId(ID_DOWNLOAD),'Download')
 	    html+=div;
-	    html+= this.menuItem(this.domId(ID_IMPORT),"Import")
+	    html+= this.menuItem(this.domId(ID_IMPORT),'Import')
 	    html+=div;
-	    html+= this.menuItem(this.domId(ID_CMD_LIST),"List Features...");
-	    html+= this.menuItem(this.domId(ID_CLEAR),"Clear Commands","Esc");
-	    //	    html+= this.menuItem(this.domId(ID_REFRESH),"Refresh");	    
+	    html+= this.menuItem(this.domId(ID_CMD_LIST),'List Features...');
+	    html+= this.menuItem(this.domId(ID_CLEAR),'Clear Commands','Esc');
+	    //	    html+= this.menuItem(this.domId(ID_REFRESH),'Refresh');	    
 	    html+=div;
-	    html+= this.menuItem(this.domId(ID_PROPERTIES),"Set Default Style...");
-	    html+= this.menuItem(this.domId(ID_MAP_PROPERTIES),"Properties...");
+	    html+= this.menuItem(this.domId(ID_PROPERTIES),'Set Default Style...');
+	    html+= this.menuItem(this.domId(ID_MAP_PROPERTIES),'Properties...');
 	    html+=div;
 	    html+= HU.href(Ramadda.getUrl('/userguide/imdv/index.html'),'Help',[ATTR_TARGET,'_help']);
 	    html  = this.makeMenu(html);
@@ -54177,7 +54175,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		else icon='';
 		return HU.div([ATTR_STYLE,HU.css(CSS_DISPLAY,DISPLAY_INLINE_BLOCK,
 						 CSS_TEXT_ALIGN,ALIGN_CENTER,
-						  CSS_WIDTH,HU.px(20))],icon)+
+						 CSS_WIDTH,HU.px(20))],icon)+
 		    HU.space(1)+
 		    HU.span([],l);
 	    }
@@ -54187,36 +54185,39 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    }
 	    suffix = suffix??'';
 	    if(this.initialLocation) {
-		html+= make(this.domId(ID_MAP_RESETMAPVIEW+suffix),"Initial View","fas fa-house");
+		html+= make(this.domId(ID_MAP_RESETMAPVIEW+suffix),'Initial View','fas fa-house');
 	    }
 
 	    html+= make(this.domId(ID_MAP_VIEWLAYERS+suffix),'Set View to All','fas fa-eye');
 
 
-	    html+= make(this.domId(ID_MAP_REGIONS+suffix),"Select Region","fas fa-map");
-	    html+= make(this.domId(ID_MAP_CHOOSE+suffix),"Set Location/Zoom","fas fa-compass");
+	    html+= make(this.domId(ID_MAP_REGIONS+suffix),'Select Region','fas fa-map');
+	    html+= make(this.domId(ID_MAP_CHOOSE+suffix),'Set Location/Zoom','fas fa-compass');
             if (navigator.geolocation) {
 		html+=HU.thinLine();
-		html+= make(this.domId(ID_MAP_MYLOCATION+suffix),"View Your Location","fas fa-street-view");
+		html+= make(this.domId(ID_MAP_MYLOCATION+suffix),'View Your Location','fas fa-street-view');
 		if(this.getMapProperty(PROP_CURRENTLOCATION_ADD,false)) {
-		    html+= make(this.domId(PROP_CURRENTLOCATION_ADD+suffix),"Remove Current Location",
+		    html+= make(this.domId(PROP_CURRENTLOCATION_ADD+suffix),
+				'Remove Current Location',
 				'fas fa-location-pin');
 		} else {
-		    html+= make(this.domId(PROP_CURRENTLOCATION_ADD+suffix),"Add Current Location",
+		    html+= make(this.domId(PROP_CURRENTLOCATION_ADD+suffix),
+				'Add Current Location',
 				'fas fa-location-pin');
 		}
 		if(this.getMapProperty(PROP_CURRENTLOCATION_UPDATETIME,false)) {
-		    html+= make(this.domId(PROP_CURRENTLOCATION_UPDATETIME+suffix),"Don't Track Current Location",
+		    html+= make(this.domId(PROP_CURRENTLOCATION_UPDATETIME+suffix),
+				'Do not Track Current Location',
 				'fas fa-shoe-prints');
 		} else {
-		    html+= make(this.domId(PROP_CURRENTLOCATION_UPDATETIME+suffix),"Track Current Location",
+		    html+= make(this.domId(PROP_CURRENTLOCATION_UPDATETIME+suffix),'Track Current Location',
 				'fas fa-shoe-prints');
 		}
 
 	    }
 	    html+=HU.thinLine();
-	    html+= make(this.domId(ID_MAP_TOGGLE_OFF+suffix),"Toggle all off","fas fa-toggle-off");
-	    html+= make(this.domId(ID_MAP_TOGGLE_ON+suffix),"Toggle all on","fas fa-toggle-on");
+	    html+= make(this.domId(ID_MAP_TOGGLE_OFF+suffix),'Toggle all off','fas fa-toggle-off');
+	    html+= make(this.domId(ID_MAP_TOGGLE_ON+suffix),'Toggle all on','fas fa-toggle-on');
 	    
 	    
 	    return html;
@@ -54370,7 +54371,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 
 
 	showViewMenu: function(button) {
-	    let html ="";
+	    let html ='';
 	    let div = HU.div([ATTR_CLASS,CLASS_MENU_DIVIDER])
 	    html+=this.makeViewMenu(true);
 	    html  = this.makeMenu(html);
@@ -54402,16 +54403,16 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    this.setCommand(ID_EDIT);
 	},
 	getDecoration:function(style) {
-	    let color = style.strokeColor??"black";
-	    let line = "solid";
+	    let color = style.strokeColor??'black';
+	    let line = 'solid';
 	    if(style.strokeDashstyle) {
 		if(['dot','dashdot'].includes(style.strokeDashstyle)) {
-		    line = "dotted";
-		} else  if(style.strokeDashstyle.indexOf("dash")>=0) {
-		    line = "dashed";
+		    line = 'dotted';
+		} else  if(style.strokeDashstyle.indexOf('dash')>=0) {
+		    line = 'dashed';
 		}
 	    }
-	    let cssStyle = "";
+	    let cssStyle = '';
 	    if(color) cssStyle= HU.css(CSS_BORDER_BOTTOM , HU.border(3,color,line));
 	    let dim = HU.css(CSS_WIDTH,HU.px(30),CSS_HEIGHT,HU.px(6));
 	    return  HU.div([ATTR_STYLE,HU.css(CSS_MARGIN_BOTTOM,HU.px(5),
@@ -54422,7 +54423,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	showMapLegend: function() {
 	    if(!this.getShowMapLegend(true)) return;
 	    let _this = this;
-	    let html = "";
+	    let html = '';
 	    let map = {};
             this.getGlyphs().forEach((mapGlyph,idx)=>{
 		if(mapGlyph.getType()!=GLYPH_ROUTE && mapGlyph.getType()!=GLYPH_FREEHAND) return;
@@ -54435,7 +54436,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		let item = this.getDecoration(feature.style) + msg;
 		html+=HU.div([ATTR_CLASS,CLASS_CLICKABLE,ATTR_ID,id],item);
 	    });
-	    if(html!="") {
+	    if(html!='') {
 		html = HU.div([ATTR_STYLE,HU.css(CSS_PADDING,HU.px(5),
 						 CSS_BORDER,CSS_BASIC_BORDER,
 						 CSS_BACKGROUND_COLOR,COLOR_MELLOW_YELLOW)], html);
@@ -54728,7 +54729,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		if(north<-90) {
 		    [south,west,north,east] = opts.bbox;		    
 		}
-		let ilayer =  this.getMap().addImageLayer('', opts.name,"",url,true,
+		let ilayer =  this.getMap().addImageLayer('', opts.name,'',url,true,
 							  north,west,south,east, iw,ih,{},loadCallback);
 		ilayer.mapGlyph = mapGlyph;
 		mapGlyph.initImageLayer(ilayer);
@@ -54740,13 +54741,13 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    case 'latlonimage': 
 		let w = 2048;
 		let h = 1024;
-		return this.getMap().addImageLayer(opts.entryId, opts.name,"",url,true,
+		return this.getMap().addImageLayer(opts.entryId, opts.name,'',url,true,
 						   opts.north, opts.west,opts.south,opts.east, w,h);
 	    case 'geo_pdf': 
 		url = opts.thumbnailUrl;
-		return this.getMap().addImageLayer(opts.entryId, opts.name,"",url,true,
+		return this.getMap().addImageLayer(opts.entryId, opts.name,'',url,true,
 						   opts.north, opts.west,opts.south,opts.east, 2048,1024,{},
-						  loadCallback);		
+						   loadCallback);		
 	    case 'geo_gpx': 
 		return this.getMap().addGpxLayer(opts.name,url,true, selectCallback, unselectCallback,style,loadCallback,andZoom,errorCallback);
 		break;
@@ -54790,12 +54791,12 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	loadMap: function(entryId) {
 	    let _this = this;
 	    //Pass in true=skipParent
-	    let url = this.getProperty("fileUrl",null,false,true);
+	    let url = this.getProperty('fileUrl',null,false,true);
 	    if(!url && entryId)
 		url = HU.url(Ramadda.getUrl(URL_ENTRY_GET),
 			     ARG_ENTRYID,entryId);
 	    if(!url) return;
-	    this.showProgress("Loading map...");
+	    this.showProgress('Loading map...');
 	    let finish = ()=>{
 		this.showCommandMessage('');
 		this.getMap().clearAllProgress();
@@ -54806,7 +54807,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		cache:false,
                 success: (data) => {
 		    finish();
-		    if(data=="") data="[]";
+		    if(data=='') data='[]';
 		    try {
 			let json = JSON.parse(data);
 			let bounds = null;
@@ -54819,7 +54820,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 
 
 			}
-			if(!_this.getProperty("embedded") && !_this.getProperty("zoomLevel")) {
+			if(!_this.getProperty('embedded') && !_this.getProperty('zoomLevel')) {
 			    if(json.bounds) {
 				zoomLevel = json.zoomLevel;
 				bounds =  MapUtils.createBounds(json.bounds.west,
@@ -54887,10 +54888,10 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			this.showMapLegend();
 			this.checkVisible();
 		    } catch(err) {
-			this.showMessage("Failed to load map:" + err);
-			console.log("error:" + err);
+			this.showMessage('Failed to load map:' + err);
+			console.log('error:' + err);
 			console.log(err.stack);
-			console.log("map json:" + data);
+			console.log('map json:' + data);
 		    }
 
                 }
@@ -54908,13 +54909,13 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		let match = responseText.match(/<div\s+class\s*=\s*"ramadda-message-inner">(.*?)<\/div>/);
 		if(match) message = match[1];
 		if(!message) {
-		    if(responseText.startsWith("{")) {
+		    if(responseText.startsWith('{')) {
 			match = responseText.match(/error:'(.*)'/);
 			if(match)   message = match[1];
 		    }
 		}
 	    }
-	    if(message ==null && (typeof err) =="object") {
+	    if(message ==null && (typeof err) =='object') {
 		if(err.error) message= err.error;
 		else {
 		    if(err.responseText) {
@@ -54923,7 +54924,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		}
 	    }
 	    err = message??err;
-	    if(url) err="Error loading URL:" + url+HU.br()+err;
+	    if(url) err='Error loading URL:' + url+HU.br()+err;
 	    this.showMessage(err);
 	},
 	doMakeMapGlyphs:function() {
@@ -54941,16 +54942,16 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 
 
 	    let textStyle = {
-		fontColor: this.getProperty("labelFontColor",COLOR_BLACK),
+		fontColor: this.getProperty('labelFontColor',COLOR_BLACK),
 		fontSize: this.getFontSize(),
 		fontFamily: this.getFontFamily(),
 		fontWeight: this.getFontWeight(),
 		fontStyle: this.getFontStyle(),
-		labelAlign: this.getProperty("labelAlign","cb"),
-		labelXOffset: this.getProperty("labelXOffset","0"),
-		labelYOffset: this.getProperty("labelYOffset","14"),
-		labelOutlineColor:this.getProperty("labelOutlineColor",COLOR_WHITE),
-		labelOutlineWidth: this.getProperty("labelOutlineWidth","0")};
+		labelAlign: this.getProperty('labelAlign','cb'),
+		labelXOffset: this.getProperty('labelXOffset','0'),
+		labelYOffset: this.getProperty('labelYOffset','14'),
+		labelOutlineColor:this.getProperty('labelOutlineColor',COLOR_WHITE),
+		labelOutlineWidth: this.getProperty('labelOutlineWidth','0')};
 
 	    let lineStyle = {strokeColor:this.getStrokeColor(),
 			     strokeWidth:this.getStrokeWidth(),
@@ -54970,7 +54971,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    
 
 	    this.groupGlyphType =
-		new GlyphType(this,GLYPH_GROUP,"Group",
+		new GlyphType(this,GLYPH_GROUP,'Group',
 			      Utils.clone(
 				  {externalGraphic: externalGraphic,
 				   label:'',
@@ -54986,10 +54987,10 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			      MyEntryPoint,
 			      {isGroup:true,
 			       tooltip:'Add group',			  
-			       icon:Ramadda.getCdnUrl("/icons/chart_organisation.png")});
+			       icon:Ramadda.getCdnUrl('/icons/chart_organisation.png')});
 	    this.markerGlyphType =
-		new GlyphType(this,GLYPH_MARKER,"Marker",
-			      Utils.clone({label : "label",
+		new GlyphType(this,GLYPH_MARKER,'Marker',
+			      Utils.clone({label : 'label',
 					   externalGraphic: externalGraphic,
 					   pointRadius:this.getPointRadius(10),
 					   rotation:0,
@@ -54998,52 +54999,52 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 					  {fillColor:COLOR_TRANSPARENT,
 					   labelSelect:true},textBackgroundStyle), 
 			      MyPoint,
-			      {icon:Ramadda.getCdnUrl("/icons/markerblack.png")});
+			      {icon:Ramadda.getCdnUrl('/icons/markerblack.png')});
 
-	    new GlyphType(this,GLYPH_POINT,"Point",
+	    new GlyphType(this,GLYPH_POINT,'Point',
 			  Utils.clone(
 			      {graphicName:'circle',
 			       pointRadius:6},
 			      lineStyle,
 			      {
-				  fillColor:"blue",
+				  fillColor:'blue',
 				  fillOpacity:1,
 				  rotation:0,
 				  label:''},
 			      textStyle,textBackgroundStyle),
 			  MyPoint,
-			  {icon:Ramadda.getCdnUrl("/icons/dotblack.png")});
-	    new GlyphType(this,GLYPH_FIXED,"Fixed Text", {
-		text:"",
+			  {icon:Ramadda.getCdnUrl('/icons/dotblack.png')});
+	    new GlyphType(this,GLYPH_FIXED,'Fixed Text', {
+		text:'',
 		right:HU.perc(50),
 		bottom:HU.px(5),
 		left:'',
 		top:'',
 		borderWidth:1,
 		borderColor:COLOR_LIGHT_GRAY,
-		fillColor:"#fffeec",
+		fillColor:'#fffeec',
 		fontColor:COLOR_BLACK,
 		fontSize:HU.pt(12)			      
 		
 	    },
 			  MyEntryPoint,
 			  {isFixed:true, tooltip:'Add fixed text',
-			   icon:Ramadda.getCdnUrl("/icons/text2.png")});
+			   icon:Ramadda.getCdnUrl('/icons/text2.png')});
 	    
 
-	    new GlyphType(this,GLYPH_LINE, "Line",
+	    new GlyphType(this,GLYPH_LINE, 'Line',
 			  Utils.clone(lineStyle, dotStyle),
 			  MyPath,
 			  {maxVertices:2,
 			   newHelp:'Click and drag to create a new line',
-			   icon:Ramadda.getCdnUrl("/icons/line.png")});		
-	    new GlyphType(this,GLYPH_POLYLINE, "Polyline",
+			   icon:Ramadda.getCdnUrl('/icons/line.png')});		
+	    new GlyphType(this,GLYPH_POLYLINE, 'Polyline',
 			  Utils.clone(lineStyle,dotStyle),
 			  MyPath,
 			  {
 			      newHelp:'Click and drag to create a new polyline',
-			      icon:Ramadda.getCdnUrl("/icons/polyline.png")});
-	    new GlyphType(this,GLYPH_POLYGON, "Polygon",
+			      icon:Ramadda.getCdnUrl('/icons/polyline.png')});
+	    new GlyphType(this,GLYPH_POLYGON, 'Polygon',
 			  Utils.clone(lineStyle,
 				      {fillColor:COLOR_TRANSPARENT,
 				       fillOpacity:1.0,
@@ -55051,54 +55052,54 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			  MyPolygon,
 			  {
 			      newHelp:'Click and drag to create a new polygon',
-			      icon:Ramadda.getCdnUrl("/icons/polygon.png")});
+			      icon:Ramadda.getCdnUrl('/icons/polygon.png')});
 
-	    new GlyphType(this,GLYPH_FREEHAND,"Freehand",
+	    new GlyphType(this,GLYPH_FREEHAND,'Freehand',
 			  Utils.clone(lineStyle),			  
 			  MyPath,
 			  {freehand:true,
 			   newHelp:'Click and drag to create a freehand line',			   
-			   icon:Ramadda.getCdnUrl("/icons/freehand.png")});
-	    new GlyphType(this,GLYPH_FREEHAND_CLOSED,"Closed",
+			   icon:Ramadda.getCdnUrl('/icons/freehand.png')});
+	    new GlyphType(this,GLYPH_FREEHAND_CLOSED,'Closed',
 			  Utils.clone(lineStyle,
 				      {fillColor:COLOR_TRANSPARENT,
 				       fillOpacity:1.0,fillPattern:''}),
 			  MyPolygon,
 			  {freehand:true,
 			   newHelp:'Click and drag to create a new closed freehand line',
-			   icon:Ramadda.getCdnUrl("/icons/freehandclosed.png")});
+			   icon:Ramadda.getCdnUrl('/icons/freehandclosed.png')});
 
-	    new GlyphType(this,GLYPH_BOX, "Box",
+	    new GlyphType(this,GLYPH_BOX, 'Box',
 			  Utils.clone(this.boxStyle),
 			  MyRegularPolygon,
 			  {snapAngle:90,sides:4,irregular:true,
 			   tooltip:'Create box; ctrl-b: to manually enter bounds',
 			   newHelp:'Click and drag to create a new box',
-			   icon:Ramadda.getCdnUrl("/icons/rectangle.png")});
-	    new GlyphType(this,GLYPH_CIRCLE, "Circle",
+			   icon:Ramadda.getCdnUrl('/icons/rectangle.png')});
+	    new GlyphType(this,GLYPH_CIRCLE, 'Circle',
 			  Utils.clone(this.boxStyle),
 			  MyRegularPolygon,
 			  {snapAngle:45,sides:40,
 			   newHelp:'Click and drag to create a new circle',			   
-			   icon:Ramadda.getCdnUrl("/icons/ellipse.png")});
+			   icon:Ramadda.getCdnUrl('/icons/ellipse.png')});
 
-	    new GlyphType(this,GLYPH_TRIANGLE, "Triangle",
+	    new GlyphType(this,GLYPH_TRIANGLE, 'Triangle',
 			  Utils.clone(lineStyle,{
 			      fillColor:COLOR_TRANSPARENT,
 			      fillOpacity:1.0,fillPattern:''}),
 			  MyRegularPolygon,
 			  {snapAngle:10,sides:3,
 			   newHelp:'Click and drag to create a new triangle',			   
-			   icon:Ramadda.getCdnUrl("/icons/triangle.png")});				
-	    new GlyphType(this,GLYPH_HEXAGON, "Hexagon",
+			   icon:Ramadda.getCdnUrl('/icons/triangle.png')});				
+	    new GlyphType(this,GLYPH_HEXAGON, 'Hexagon',
 			  Utils.clone(lineStyle,{
 			      fillColor:COLOR_TRANSPARENT,
 			      fillOpacity:1.0,fillPattern:''}),
 			  MyRegularPolygon,
 			  {snapAngle:90,sides:6,
 			   newHelp:'Click and drag to create a new hexagon',			   
-			   icon:Ramadda.getCdnUrl("/icons/hexagon.png")});		
-	    new GlyphType(this,GLYPH_RINGS,"Range Rings",
+			   icon:Ramadda.getCdnUrl('/icons/hexagon.png')});		
+	    new GlyphType(this,GLYPH_RINGS,'Range Rings',
 			  Utils.clone(lineStyle,
 				      {fillColor:COLOR_TRANSPARENT,
 				       pointRadius:6,
@@ -55108,11 +55109,11 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			  MyPoint,
 			  {
 			      newHelp:'Click to create a new range ring',
-			      icon:Ramadda.getCdnUrl("/icons/rangerings.png")});
+			      icon:Ramadda.getCdnUrl('/icons/rangerings.png')});
 
 
 
-	    new GlyphType(this,GLYPH_MAP,"Map File",
+	    new GlyphType(this,GLYPH_MAP,'Map File',
 			  Utils.clone(lineStyle,
 				      {fillColor:COLOR_TRANSPARENT,
 				       fillOpacity:1.0,
@@ -55124,19 +55125,19 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 				      textBackgroundStyle),
 			  MyEntryPoint,
 			  {isMap:true,
-			   tooltip:"Select a gpx, geojson or  shapefile map",
-			   icon:Ramadda.getCdnUrl("/icons/mapfile.png")});	
+			   tooltip:'Select a gpx, geojson or  shapefile map',
+			   icon:Ramadda.getCdnUrl('/icons/mapfile.png')});	
 
 
-	    new GlyphType(this,GLYPH_MAPSERVER,"Map Server",
+	    new GlyphType(this,GLYPH_MAPSERVER,'Map Server',
 			  {
 			      opacity:1.0,
-			      legendUrl:""
+			      legendUrl:''
 			  },
 			  MyEntryPoint,
 			  {isMapServer:true,
-			   tooltip:"Provide a Web Map Service URL",
-			   icon:Ramadda.getCdnUrl("/icons/maps.png")});	
+			   tooltip:'Provide a Web Map Service URL',
+			   icon:Ramadda.getCdnUrl('/icons/maps.png')});	
 
 
 	    let imageStyle =  Utils.clone({},
@@ -55146,24 +55147,24 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 					   strokeColor:'#000',
 					   rotation:0,
 					   transform:'', clippath:'', imagefilter:'',imagecss:''});
-	    new GlyphType(this,GLYPH_IMAGE, "Image",
+	    new GlyphType(this,GLYPH_IMAGE, 'Image',
 			  imageStyle,
 			  ImageHandler,
-			  {tooltip:"Select an image entry to display",
+			  {tooltip:'Select an image entry to display',
 			   snapAngle:90,sides:4,irregular:true,isImage:true,
-			   icon:Ramadda.getCdnUrl("/icons/image.png")}
+			   icon:Ramadda.getCdnUrl('/icons/image.png')}
 			 );
-	    new GlyphType(this,GLYPH_ENTRY,"Entry Marker",
+	    new GlyphType(this,GLYPH_ENTRY,'Entry Marker',
 			  Utils.clone(
-			      {externalGraphic: Ramadda.getCdnUrl("/icons/entry.png"),
+			      {externalGraphic: Ramadda.getCdnUrl('/icons/entry.png'),
 			       pointRadius:12,
-			       label:"label"},
+			       label:'label'},
 			      textStyle),
 			  MyEntryPoint,
-			  {tooltip:"Add an entry as a marker",
+			  {tooltip:'Add an entry as a marker',
 			   isEntry:true,
-			   icon:Ramadda.getCdnUrl("/icons/entry.png")});
-	    new GlyphType(this,GLYPH_MULTIENTRY,"Multi Entry",
+			   icon:Ramadda.getCdnUrl('/icons/entry.png')});
+	    new GlyphType(this,GLYPH_MULTIENTRY,'Multi Entry',
 			  Utils.clone(	
 			      {externalGraphic: externalGraphic},
 			      {childIcon:''},
@@ -55173,25 +55174,25 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 
 			      textStyle,textBackgroundStyle),
 			  MyEntryPoint,
-			  {tooltip:"Display children entries of selected entry",
+			  {tooltip:'Display children entries of selected entry',
 			   isMultiEntry:true,
-			   icon:Ramadda.getCdnUrl("/icons/folder.png")});
+			   icon:Ramadda.getCdnUrl('/icons/folder.png')});
 
-	    new GlyphType(this,GLYPH_DATA,"Data",
+	    new GlyphType(this,GLYPH_DATA,'Data',
  			  {externalGraphic: externalGraphic},
 			  MyEntryPoint,
 			  {isData:true,
 			   tooltip:'Select a map data entry to display',
-			   icon:Ramadda.getCdnUrl("/icons/chart.png")});
-	    new GlyphType(this,GLYPH_ROUTE, "Route",
+			   icon:Ramadda.getCdnUrl('/icons/chart.png')});
+	    new GlyphType(this,GLYPH_ROUTE, 'Route',
 			  Utils.clone(lineStyle),						   
-			  MyRoute,{icon:Ramadda.getCdnUrl("/icons/route.png")});
+			  MyRoute,{icon:Ramadda.getCdnUrl('/icons/route.png')});
 
-	    new GlyphType(this,GLYPH_ISOLINE, "Isoline",
+	    new GlyphType(this,GLYPH_ISOLINE, 'Isoline',
 			  Utils.clone({},lineStyle,{fillColor:COLOR_TRANSPARENT,fillOpacity:1}),						   
-			  null,{icon:Ramadda.getCdnUrl("/icons/route.png")});
+			  null,{icon:Ramadda.getCdnUrl('/icons/route.png')});
 
-	    new GlyphType(this,GLYPH_ZOOM,"Viewpoint",
+	    new GlyphType(this,GLYPH_ZOOM,'Viewpoint',
 			  {  externalGraphic:Ramadda.getCdnUrl('/icons/binoculars.png'),
 			  },
 			  MyEntryPoint,
@@ -55200,12 +55201,12 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			   icon:Ramadda.getCdnUrl('/icons/binoculars.png')});	    	    
 
 
-	    new GlyphType(this,GLYPH_OSM_LOCATIONS,"Query OSM",
+	    new GlyphType(this,GLYPH_OSM_LOCATIONS,'Query OSM',
  			  {externalGraphic: externalGraphic},
 			  MyEntryPoint,
 			  {isOsm:true,
 			   tooltip:'Query OpenStreetMap for locations',
-			   icon:Ramadda.getCdnUrl("/icons/osm.png")});
+			   icon:Ramadda.getCdnUrl('/icons/osm.png')});
 
 	},
 	clearMessage2:function(time) {
@@ -55269,7 +55270,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	
 	getOtherProperties: function() {
 	    if(!this.parsedMapProperties) {
-		this.parsedMapProperties = Utils.parseMap(this.mapProperties.otherProperties,"\n","=")??{};
+		this.parsedMapProperties = Utils.parseMap(this.mapProperties.otherProperties,'\n','=')??{};
 	    }
 	    return this.parsedMapProperties;
 	},
@@ -55283,7 +55284,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	},
 	getMapProperty: function(name,dflt,debug) {
 	    if(debug)
-		console.log("getProperty:" + name);
+		console.log('getProperty:' + name);
 
 	    let value=  this.propertyCache[name];
 	    if(Utils.isDefined(value)) {
@@ -55400,7 +55401,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	},
 	makeLegend: function() {
 	    let _this = this;
-	    let legendDiv = this.getMapProperty("legendDivId");
+	    let legendDiv = this.getMapProperty('legendDivId');
 	    let legendPosition = this.getMapProperty('legendPosition','left');
 	    let leftLegend = this.jq(ID_LEGEND_LEFT);
 	    let mapLegend = this.jq(ID_LEGEND_MAP_WRAPPER);	    
@@ -55409,10 +55410,10 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    //Remove the old one
 	    this.jq(ID_LEGEND).remove();
 	    let showShapes = this.getMapProperty('showShapes',true);
-	    let legendWidth=this.getMapProperty("legendWidth",HU.px(250));
+	    let legendWidth=this.getMapProperty('legendWidth',HU.px(250));
 	    if(!Utils.stringDefined(legendWidth)) legendWidth=HU.px(250);
-	    let legendLabel= this.getMapProperty("legendLabel","");
-	    let showViewInLegend= this.getMapProperty("showViewInLegend",false);
+	    let legendLabel= this.getMapProperty('legendLabel','');
+	    let showViewInLegend= this.getMapProperty('showViewInLegend',false);
 	    let idToGlyph={};
 	    let glyphs = this.getGlyphs();
 	    let html = '';
@@ -55470,7 +55471,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		    inMap = true;
 		}
 	    }
-	    if(html!="") {
+	    if(html!='') {
 		if(!legendDiv) {
 		    let height= this.getProperty('height');
 		    let legendHeight= this.getMapProperty('legendHeight',height);
@@ -55488,7 +55489,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 			}
 
 		    }
-		    let attrs = [ATTR_CLASS,'imdv-legend',
+		    let attrs = [ATTR_CLASS,CLASS_IMDV_LEGEND,
 				 ATTR_ID,this.domId(ID_IMDV_LEGEND),
 				 ATTR_STYLE,css]
 		    html  = HU.div(attrs,html);
@@ -55565,7 +55566,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		      });
 		      }
 		    */
-		    }
+		}
 
 	    });
 
@@ -55641,8 +55642,8 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		}
 	    };
 
-	    wiki("topwikitext",this.getMapProperty('topWikiText'));
-	    wiki("bottomwikitext",this.getMapProperty('bottomWikiText'));	    
+	    wiki('topwikitext',this.getMapProperty('topWikiText'));
+	    wiki('bottomwikitext',this.getMapProperty('bottomWikiText'));	    
 
 
 	},
@@ -55811,7 +55812,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    }
 	    if(mapGlyph.isMap()) {
  		if(debug)console.log('\tis map');
-//		return true;
+		//		return true;
 	    }
 
 
@@ -56082,11 +56083,11 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 	    //swap the parent of the legend so we can drag this all over the page
 	    //don't do this for now as it screws up the saved legend position
 	    setTimeout(()=>{
-		inner.appendTo(document.body).css({
-		    position: "absolute",
-		    left: offset.left,
-		    top: offset.top
-		});
+	    inner.appendTo(document.body).css({
+	    position: 'absolute',
+	    left: offset.left,
+	    top: offset.top
+	    });
 	    },100);*/
 
 
@@ -56148,7 +56149,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 				  event=>{},
 				  (event,item,result) =>{
 				      let entryId = this.getProperty('entryId') || this.entryId;
-				      Ramadda.handleDropEvent(event, item, result, entryId,this.getProperty("authToken"),(data,entryid, name,isImage)=>{
+				      Ramadda.handleDropEvent(event, item, result, entryId,this.getProperty('authToken'),(data,entryid, name,isImage)=>{
 
 
 					  name = name??data.name;
@@ -56262,15 +56263,15 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 				    pointRadius:this.getPointRadius(),
 				    strokeWidth:2,
 				    fillOpacity: 0.5,
-				    fillColor: "blue",
+				    fillColor: 'blue',
 				    cursor: CURSOR_POINTER
 				},
 				clickout: true,
 				toggle: true,
 				multiple: true, 
 				hover: false,
-				toggleKey: "ctrlKey", // ctrl key removes from selection
-				multipleKey: "shiftKey", // shift key adds to selection
+				toggleKey: 'ctrlKey', // ctrl key removes from selection
+				multipleKey: 'shiftKey', // shift key adds to selection
 				box: true
 			    }));
 
@@ -56283,8 +56284,8 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 				toggle: true,
 				multiple: false, 
 				hover: false,
-				toggleKey: "ctrlKey", // ctrl key removes from selection
-				multipleKey: "shiftKey", // shift key adds to selection
+				toggleKey: 'ctrlKey', // ctrl key removes from selection
+				multipleKey: 'shiftKey', // shift key adds to selection
 				box: false
 			    }));
 
@@ -56444,7 +56445,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 		theDisplay:this,
 		createVertices:false,
 		mode:OpenLayers.Control.ModifyFeature.RESHAPE,
-//		onDrag: function(feature, pixel) {console.log('drag');}
+		//		onDrag: function(feature, pixel) {console.log('drag');}
 	    });
 	    let rotator = new MyMover(this.myLayer, {
 		theDisplay:this,
@@ -56471,7 +56472,7 @@ function RamaddaImdvDisplay(displayManager, id, properties) {
 
 
 var MapObject = function(display, glyphType,feature) {
-    this.id = HU.getUniqueId("");
+    this.id = HU.getUniqueId('');
     feature.objectId = this.id;
     this.display = display;
     this.feature = feature;
@@ -56565,9 +56566,9 @@ GlyphType.prototype = {
 
 	for(a in style) {
 	    if(forAll && this.type ==GLYPH_LABEL) {
-		//		    if(a=="pointRadius") continue;
-		if(a=="strokeColor") continue;
-		if(a=="fillColor") continue;		    
+		//		    if(a=='pointRadius') continue;
+		if(a=='strokeColor') continue;
+		if(a=='fillColor') continue;		    
 	    }
 	    if(Utils.isDefined(this.getStyle()[a])) this.getStyle()[a] = style[a];
 	}
@@ -56580,10 +56581,10 @@ GlyphType.prototype = {
 	let layer = this.display.myLayer;
 	let Drawer = OpenLayers.Class(OpenLayers.Control.DrawFeature, {
 	    initialize: function(layer, options) {
-		let defaultStyle = $.extend({}, MapUtils.getVectorStyle("default"));
+		let defaultStyle = $.extend({}, MapUtils.getVectorStyle('default'));
 		defaultStyle={};
 		$.extend(defaultStyle, _this.getStyle());		    
-		let styleMap = MapUtils.createStyleMap({"default":defaultStyle});
+		let styleMap = MapUtils.createStyleMap({'default':defaultStyle});
 		options = {
 		    handlerOptions:{
 			style: defaultStyle,
@@ -56626,7 +56627,7 @@ GlyphType.prototype = {
 	    }
 	});
 	this.drawer = new Drawer(layer);
-	this.display.addControl(this.type,"",this.drawer);
+	this.display.addControl(this.type,'',this.drawer);
 	return this.drawer;
     },
 };
@@ -56659,12 +56660,12 @@ window.olGetPatternId = function(ol,p,stroke,fill) {
     p = window.olGetSvgPattern(p,stroke,fill);
     if(!window.olPatternBaseId) window.olPatternBaseId = 1;
     let svgId = 'pattern_'+(window.olPatternBaseId++);
-    let patternNode = ol.nodeFactory(null, "pattern");
+    let patternNode = ol.nodeFactory(null, 'pattern');
     patternNode.setAttributeNS(null, ATTR_ID,svgId);
     patternNode.setAttributeNS(null, ATTR_WIDTH,p.width);
     patternNode.setAttributeNS(null, ATTR_HEIGHT,p.height);
-    patternNode.setAttributeNS(null, "patternUnits","userSpaceOnUse");
-    let imageNode = ol.nodeFactory(null, "image");
+    patternNode.setAttributeNS(null, 'patternUnits','userSpaceOnUse');
+    let imageNode = ol.nodeFactory(null, 'image');
     patternNode.appendChild(imageNode);
     imageNode.setAttributeNS(null, ATTR_X,0);	    
     imageNode.setAttributeNS(null, ATTR_Y,0);
@@ -56677,10 +56678,7 @@ window.olGetPatternId = function(ol,p,stroke,fill) {
 };
 
 
- 
-
 var IMDV_PATTERNS = {}
-
 function makeImdvPatterns() {
     let svg = (c,w,h)=>{
 	if(!Utils.isDefined(w)) w=10;
@@ -56707,10 +56705,10 @@ function makeImdvPatterns() {
 	"sparse-rect-1":svg2("<rect width='2' height='2' fill='<%= foreground %>' />' />",30,30),
 	"sparse-rect-2": {width:40,height:40,
 			  svg:svg("<rect width='2' height='2' fill='<%= foreground %>' />' />",30,30)
-	},    
+			 },    
 	"sparse-rect-3":{width:50,height:50,
 			 svg:svg("<rect width='2' height='2' fill='<%= foreground %>' />' />",30,30)
-	},
+			},
 	"sparse-rect-4":{
 	    width:60,height:60,
 	    svg:svg("<rect width='2' height='2' fill='<%= foreground %>' />' />",30,30)
@@ -57073,7 +57071,7 @@ MapGlyph.prototype = {
 	if(Utils.isDefined(zoom)) {
 	    this.getMap().setZoom(+zoom);
 	}
-	   
+	
     },
     getElevations:async function(points,callback,update) {
 	let elevations = points.map(()=>{return 0;});
@@ -57439,13 +57437,13 @@ MapGlyph.prototype = {
 		this.baseMapPlaceID=HU.getUniqueId('');
 		let layers =this.getDisplay().getMapMenuOptions();
 		let layerSelect=   HU.select('',
-					      [ATTR_ID,this.domId('maplayermenu')],layers,this.attrs.predefinedLayer);
+					     [ATTR_ID,this.domId('maplayermenu')],layers,this.attrs.predefinedLayer);
 
 
-/*		let layerSelect = this.display.getBaseLayersSelect({
-		    id:this.domId('maplayermenu'),
-		    selected:this.attrs.predefinedLayer
-		});*/
+		/*		let layerSelect = this.display.getBaseLayersSelect({
+				id:this.domId('maplayermenu'),
+				selected:this.attrs.predefinedLayer
+				});*/
 		html+=HU.formEntryLabel('Map Layer',
 					layerSelect
 					//SPACE + HU.span([ATTR_ID,this.baseMapPlaceID])
@@ -58862,7 +58860,7 @@ MapGlyph.prototype = {
     },
 
     handleClick:function(xy,event) {
-//	console.log('handle click');
+	//	console.log('handle click');
         HU.scrollVisible(this.display.getLegendDiv(), this.getLegendDiv(),100);
 	this.display.highlightLegendLabel(this);
     },
@@ -59011,7 +59009,7 @@ MapGlyph.prototype = {
 			}
 		    }
 		    label = HU.span([ATTR_CLASS,'imdv-legend-box',
-				    ATTR_STYLE,boxStyle], boxLabel)  + label;
+				     ATTR_STYLE,boxStyle], boxLabel)  + label;
 		} else {
 		    label = HU.span([ATTR_STYLE,HU.css(CSS_MARGIN_RIGHT,HU.px(5))], icon)  + label;
 		}
@@ -59206,7 +59204,7 @@ MapGlyph.prototype = {
 	let myDiv = this.display.getMapHeader().find('[mapglyph="' + this.getId() + '"]');
 	if(myDiv.length==0 && andCreate) {
 	    this.display.getMapHeader().append(HU.div([ATTR_CLASS,'imdv-mapglyph-header ramadda-clickable',
-						      'mapglyph',this.getId()], ''));
+						       'mapglyph',this.getId()], ''));
 	    myDiv = this.display.getMapHeader().find('[mapglyph="' + this.getId() + '"]');
 	    myDiv.click(()=>{
 		this.setVisible(!this.getVisible(),true);
@@ -59218,10 +59216,10 @@ MapGlyph.prototype = {
 	}
 	if(!this.getVisible()) {
 	    myDiv.addClass('imdv-legend-label-invisible');
-//	    myDiv.hide();
+	    //	    myDiv.hide();
 	} else {
 	    myDiv.removeClass('imdv-legend-label-invisible');
-//	    myDiv.show();
+	    //	    myDiv.show();
 	}
 	return myDiv;
     },
@@ -59757,7 +59755,7 @@ MapGlyph.prototype = {
 	this.removeLineLabels();
 	this.lineLabels=[];
 	if(!this.isLineLike()) {
-//	    return;
+	    //	    return;
 	}
 
 	if(!this.getPropertyCheckParent('lineLabels.show',false)) {
@@ -59778,7 +59776,7 @@ MapGlyph.prototype = {
 	    pointRadius:4,
 	    fillColor:'blue',
 	    strokeWidth:0,
-//	    labelSelect:true,
+	    //	    labelSelect:true,
 	    //	{p:'labelAlign',ex:'l|c|r t|m|b'},
 	    labelAlign: 'lt',
 	    labelXOffset: 10,
@@ -59944,10 +59942,10 @@ MapGlyph.prototype = {
 		    }
 		}
 		if(accumulatedFeet>0) {
-//		    totalFeet+=accumulatedFeet;
-/*		    addLabel(points[points.length-1].lat,points[points.length-1].lon,
-			     {feet:totalFeet,
-			      miles:MapUtils.feetToMiles(totalFeet)});*/
+		    //		    totalFeet+=accumulatedFeet;
+		    /*		    addLabel(points[points.length-1].lat,points[points.length-1].lon,
+				    {feet:totalFeet,
+				    miles:MapUtils.feetToMiles(totalFeet)});*/
 		}
 		return;
 	    }
@@ -60572,9 +60570,9 @@ MapGlyph.prototype = {
 	//createXYZLayer:  function(name, url, attribution,notBaseLayer,visible,addLayer,opts) {
 	let attribution = null;
 	let opts = {};
-//	opts.minZoomLevel=5;
-//	opts.maxZoomLevel=10;	
-//	opts.debug=true;
+	//	opts.minZoomLevel=5;
+	//	opts.maxZoomLevel=10;	
+	//	opts.debug=true;
 	this.mapServerLayer =  this.display.getMap().createXYZLayer(this.getName(), this.getMapServerUrl(),
 								    attribution,
 								    false,false,false,opts);
@@ -60914,8 +60912,8 @@ MapGlyph.prototype = {
     initPropertiesComponent: function(dialog) {
 	if(this.baseMapPlaceID) {
 	    HU.initSelect2(this.jq('maplayermenu'));
-//	    HU.makeSelectTagPopup('#'+this.domId('maplayermenu'),
-//				  {location:this.baseMapPlaceID,icon:true,single:true});
+	    //	    HU.makeSelectTagPopup('#'+this.domId('maplayermenu'),
+	    //				  {location:this.baseMapPlaceID,icon:true,single:true});
 	}
 
 	if(this.propsTabs) {
@@ -61042,8 +61040,8 @@ MapGlyph.prototype = {
 	    _this.jq(prefix+'colorby_colortable').val(ct);
 	    decorate(prefix);
 	});
-//	Utils.displayAllColorTables(this.display.domId('fillcolorby'));
-//	Utils.displayAllColorTables(this.display.domId('strokecolorby'));
+	//	Utils.displayAllColorTables(this.display.domId('fillcolorby'));
+	//	Utils.displayAllColorTables(this.display.domId('strokecolorby'));
 	Utils.initCopyable(dialog.find(HU.dotClass(CLASS_COPYABLE)));
 
 	let initColor  = prefix=>{
@@ -61577,8 +61575,8 @@ MapGlyph.prototype = {
 
 	let mapPointsRange =
 	    HU.leftRightTable(HU.boldLabel('Visiblity limit') + HU.select('',[ATTR_ID,'mappoints_range'],this.display.levels,this.getMapPointsRange()??'',null,true) + ' '+
-					       HU.span([ATTR_CLASS,'imdv-currentlevellabel'], '(current level: ' + this.display.getCurrentLevel()+')'),
-					       this.getHelp('mapfiles.html#labels'));
+			      HU.span([ATTR_CLASS,'imdv-currentlevellabel'], '(current level: ' + this.display.getCurrentLevel()+')'),
+			      this.getHelp('mapfiles.html#labels'));
 
 	let mapPoints = HU.textarea('',this.getMapLabelsTemplate()??'',[ATTR_ID,'mappoints_template',ATTR_ROWS,'6',ATTR_COLS,'40',ATTR_TITLE,'Map points template, e.g., ${code}']);
 
@@ -62195,7 +62193,7 @@ MapGlyph.prototype = {
 					this.visibleFeatures+' features visible':''],
 				       Utils.isDefined(this.visibleFeatures)?'#'+this.visibleFeatures:'');
 	    filtersHeader = HU.span([ATTR_STYLE,HU.css(CSS_WIDTH,HU.perc(90))],
-				   filtersHeader+clearAll);
+				    filtersHeader+clearAll);
 
 
 	    if(this.getProperty('filter.toggle.show',true)) {
@@ -62316,7 +62314,7 @@ MapGlyph.prototype = {
 			_this.sliderThrottle=Utils.throttle(()=>{
 			    update();
 			},500);
-			_this.sliderThrottle();
+		    _this.sliderThrottle();
 		};
 		let min = +$(this).attr(ATTR_SLIDER_MIN);
 		let max = +$(this).attr(ATTR_SLIDER_MAX);
@@ -63106,7 +63104,7 @@ MapGlyph.prototype = {
 	//	debug = true;
 	if(!Utils.stringDefined(text)) { text=null;}
 	else text = text.toLowerCase();
-//	debug=true;
+	//	debug=true;
 
 	features.forEach((f,idx)=>{
 	    let visible = true;
@@ -63584,7 +63582,7 @@ MapGlyph.prototype = {
 		child.setVisible(false,callCheck,highlighted,skipChildren,true);
 	    });
 	}
-					 
+	
 
 
     },
@@ -63639,7 +63637,7 @@ MapGlyph.prototype = {
 	    if(featuresToUse?.length && bounds && !this.attrs.fullBounds) {
 		this.attrs.fullBounds = bounds;
 	    }
-//	    console.log('bounds',this.attrs.fullBounds);
+	    //	    console.log('bounds',this.attrs.fullBounds);
 
 	    if(bounds) {
 		let center = MapUtils.getCenter(bounds);
@@ -63950,7 +63948,7 @@ MapGlyph.prototype = {
 		     bottomDiv:bottomDivId,			 
 		     data:pointData,
 		     fileUrl:HU.url(Ramadda.getUrl(URL_ENTRY_GET),
-				      ARG_ENTRYID,entryId,'fileinline',true)};
+				    ARG_ENTRYID,entryId,'fileinline',true)};
 	$.extend(attrs,displayAttrs);
 	attrs = $.extend({},attrs);
 	attrs.name=this.getName();
@@ -64197,7 +64195,7 @@ MapGlyph.prototype = {
 	    let style={
 		strokeColor:COLOR_BLACK,
 		strokeWidth:2,
-//		fillColor:COLOR_TRANSPARENT,
+		//		fillColor:COLOR_TRANSPARENT,
 		fillOpacity:0.5,
 		pointRadius:5
 	    };
@@ -64466,8 +64464,6 @@ FeatureInfo.prototype= {
 	    });
 	}
     }
-    
-    
 }
 /**
    Copyright (c) 2008-2026 Geode Systems LLC
