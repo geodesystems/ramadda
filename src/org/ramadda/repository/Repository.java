@@ -3941,6 +3941,7 @@ public class Repository extends RepositoryBase implements RequestHandler,
                 alias = alias.substring(0, alias.length() - 1);
             }
             if (Utils.stringDefined(alias)) {
+		alias = HU.urlDecode(alias);
                 String       childPath = null;
                 List<String> toks      = Utils.splitUpTo(alias, "/", 2);
                 if (toks.size() > 0) {
