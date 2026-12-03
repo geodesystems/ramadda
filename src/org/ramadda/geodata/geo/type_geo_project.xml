@@ -62,6 +62,7 @@ orderby=entryorder_up,name_up
 }}
 -if
 
++if  haschildren=true 
 :heading Contents
 {{tabletree  message="No project contents"  simple="false"  #maxHeight="500px"  showSize=false
 showCreateDate=false showDate=false
@@ -73,6 +74,7 @@ orderby=entryorder_up ascending=true}}
 {{typecount   addPageSearch=true doColor=false
 message="No data available"  ancestor="${this}"  addAncestorToSearchLink=true addSearchLink=true}}
 -center
+-if
 -if
 -col
 +col-4

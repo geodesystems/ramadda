@@ -49,6 +49,7 @@ into some types.xml file
 +row
 +col-8
 {{description wikify="true"}}
++if  haschildren=true 
 :heading Data
 {{tabletree  message="No data available" orderby=name ascending=true showType=false showSize=false}}
 +if property=show_type_summary
@@ -57,6 +58,7 @@ into some types.xml file
 +center
 {{typecount    addPageSearch=true doColor=false message="No data available"  ancestor="${this}"  addAncestorToSearchLink=true addSearchLink=true}}
 -center
+-if
 -if
 -col
 +col-4
