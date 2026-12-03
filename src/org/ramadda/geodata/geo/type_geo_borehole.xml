@@ -9,6 +9,7 @@ into some types.xml file
  handler="org.ramadda.repository.type.ExtensibleGroupTypeHandler" 
  supercategory="Geoscience" 
  category="Core Data" 
+childtypes="type_map_folder,type_display_children,type_geo_core_images"
 >
 
 <!-- Columns-->
@@ -73,6 +74,7 @@ message="" width="80%"  useThumbnail="true" }}
 -col
 -row
 +if property=show_search
++if  haschildren=true 
 ----
 :vspace 1em
 :heading Search Site
@@ -86,6 +88,7 @@ displayTypes="list,images,map,display"
 includeNonImages=false
 map.singlePointZoom=7
 }}
+-if
 -if
 ----
 :heading Information
