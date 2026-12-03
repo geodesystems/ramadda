@@ -46,7 +46,7 @@ childtypes="type_map_folder,type_display_children,type_geo_core_images"
 <!-- Wiki text-->
 <wiki><![CDATA[
 +section title="Borehole: {{name}}"
-:navtop
+:navtop minHeadings=2
 +row
 +col-8
 {{description wikify="true"}}
