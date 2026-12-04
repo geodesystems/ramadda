@@ -62,6 +62,7 @@ message="" width="80%"  useThumbnail="true" }}
 -center
 -col
 -row
++if  haschildren=true 
 +if property=show_search
 ----
 :vspace 1em
@@ -76,6 +77,7 @@ displayTypes="list,images,map,display"
 includeNonImages=false
 map.singlePointZoom=7
 }}
+-if
 -if
 +if  haschildren=true
 ----
