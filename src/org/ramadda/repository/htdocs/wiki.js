@@ -2726,6 +2726,14 @@ WikiEditor.prototype = {
 		    {p:'right=10px'}
 		]
 	    },
+	    navtop:{
+		title:'Top Navigation',
+		attributes:[
+		    {p:'minHeadings=2',label:'Min headings to show'},		    
+		    {p:'fixed=true',label:'Fixed scroll'},
+		    {p:'fixedHeight=400px',label:'Fixed scroll height'},		    
+		    {p:'delimiter=X',label:'Delimiter'},
+		]},
 	    "if":{
 		title:'If Block',
 		attributes:[
