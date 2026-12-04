@@ -26,13 +26,13 @@ childtypes="type_map_folder,type_display_children,type_geo_core_images"
 <column  name="platform"  label="Platform"  type="enumerationplus"  cansearch="true" group="Drilling Platform" />
 <column  name="platform_name"  label="Platform Name"  type="string"  cansearch="true" />
 <column  name="platform_type"  label="Platform Type"  type="enumerationplus"  cansearch="true"  values="file:/org/ramadda/geodata/geo/resources/platformtypes.txt" />
-<column  name="water_depth"  label="Water Depth"  type="double"  cansearch="true" group="Hole" />
-<column  name="depth_of_sample_top"  label="Depth Of Sample Top"  type="double"  cansearch="true" />
-<column  name="sections_minimum_mblf_t"  label="Sections Minimum Mblf T"  type="double"  cansearch="true" />
-<column  name="depth_of_sample_bottom"  label="Depth Of Sample Bottom"  type="double"  cansearch="true" />
-<column  name="sections_maximum_mblf_b"  label="Sections Maximum Mblf B"  type="double"  cansearch="true" />
+<column  name="water_depth"  label="Water Depth"  type="double"  cansearch="true" group="Hole"  	 />
+<column  name="depth_of_sample_top"  label="Depth Of Sample Top"  type="double"  cansearch="true"   />
+<column  name="sections_minimum_mblf_t"  label="Sections Minimum Mblf T"  type="double"  cansearch="true"   />
+<column  name="depth_of_sample_bottom"  label="Depth Of Sample Bottom"  type="double"  cansearch="true"  />
+<column  name="sections_maximum_mblf_b"  label="Sections Maximum Mblf B"  type="double"  cansearch="true" 	 />
 <column  name="azimuth"  label="Azimuth"  type="double"  cansearch="true" />
-<column  name="dip"  label="Dip"  type="double"  cansearch="true" />
+<column  name="dip"  label="Dip"  type="double"  cansearch="true"  />
 <!-- Properties-->
 <property name="record.file.class" value="org.ramadda.data.point.text.CsvFile"/>
 <property  name="icon"  value="/geo/drilling-rig.png" />
