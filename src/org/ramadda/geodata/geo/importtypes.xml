@@ -1,6 +1,7 @@
 <types supercategory="Geoscience" category="Core Data">
 
 <!-- project and site -->
+<import resource="type_geo_entity.xml"/>
 <import resource="type_geo_project.xml"/>
 <import resource="type_geo_site.xml"/>
 <import resource="type_geo_borehole.xml"/>

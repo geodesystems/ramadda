@@ -1,0 +1,36 @@
+<!-- 
+Since this is for import add a:
+<import resource="type_geo_entity.xml"/>
+into some types.xml file
+-->
+<types>
+<type  name="type_geo_entity" 
+ description="Geo Entity" 
+ handler="org.ramadda.repository.type.TypeHandler" 
+ supercategory="Geoscience" 
+ category="Core Data" 
+metadata="content.thumbnail,project_pi,project_funding,project_person,dif.usecontraints,content.citation"
+childtypes="type_geo_site,type_geo_borehole,type_map_folder"
+foruser="false"
+isgroup="true"
+>
+ <wikimacro name="geo_metadata" isglobal="true"
+label="Geo Metadata"><![CDATA[
++div style="max-height:80vh;overflow-y:auto;"
+{{properties message="" inherited="true" metadata.types="content.license" includeTitle=false}}
+{{properties message="" inherited="true" metadata.types="project_pi" includeTitle=true}}
+{{properties message="" inherited="true" metadata.types="geo_organization" includeTitle=true}}
+{{properties message="" inherited="true" metadata.types="project_funding" includeTitle=true}}
+{{properties message="" inherited="true" metadata.types="geo_discipline,geo_technique" includeTitle=true}}
+{{properties message="" inherited="true" metadata.types="dif.usecontraints,content.citation" includeTitle=true}}
+{{properties message="" inherited="true" metadata.types="project_person" includeTitle=true}}
+{{properties message="" inherited="true" metadata.types="enum_tag" includeTitle=true}}
+-div
+]]></wikimacro>
+<!-- Properties-->
+<property name="record.file.class" value="org.ramadda.data.point.text.CsvFile"/>
+<property  name="search.metadatatypes"  value="" />
+<property  name="search.tabs"  value="list,map,display" />
+<property  name="date.nullok"  value="true" />
+</type>
+</types>

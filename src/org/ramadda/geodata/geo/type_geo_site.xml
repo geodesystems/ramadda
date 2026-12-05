@@ -7,6 +7,7 @@ into some types.xml file
 <type  name="type_geo_site" 
  description="Geo Site" 
  handler="org.ramadda.repository.type.ExtensibleGroupTypeHandler" 
+ super="type_geo_entity" 
  supercategory="Geoscience" 
  category="Core Data" 
 childtypes="type_geo_borehole,type_map_folder,type_display_children,type_geo_core_images"
@@ -21,11 +22,9 @@ childtypes="type_geo_borehole,type_map_folder,type_display_children,type_geo_cor
 <property  name="form.area.show"  value="false" />
 <property  name="form.location.show"  value="true" />
 <property  name="form.altitude.show"  value="true" />
-<property  name="search.metadatatypes"  value="" />
 <property  name="date.nullok"  value="true" />
 <property  name="form.resource.show"  value="false" />
 <property  name="form.time.show"  value="false" />
-<property  name="search.tabs"  value="list,map,display" />
 
 <!-- Wiki text-->
 <wiki><![CDATA[

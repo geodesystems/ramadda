@@ -7,6 +7,7 @@ into some types.xml file
 <type  name="type_geo_borehole" 
  description="Geo Borehole" 
  handler="org.ramadda.repository.type.ExtensibleGroupTypeHandler" 
+ super="type_geo_entity" 
  supercategory="Geoscience" 
  category="Core Data" 
 childtypes="type_map_folder,type_display_children,type_geo_core_images"
@@ -36,7 +37,6 @@ childtypes="type_map_folder,type_display_children,type_geo_core_images"
 <!-- Properties-->
 <property name="record.file.class" value="org.ramadda.data.point.text.CsvFile"/>
 <property  name="icon"  value="/geo/drilling-rig.png" />
-<property  name="search.tabs"  value="list,map,display" />
 <property  name="form.area.show"  value="false" />
 <property  name="form.location.show"  value="true" />
 <property  name="date.nullok"  value="true" />

@@ -7,9 +7,9 @@ into some types.xml file
 <type  name="type_geo_project" 
  description="Geo Project" 
  handler="org.ramadda.repository.type.ExtensibleGroupTypeHandler" 
+ super="type_geo_entity" 
  supercategory="Geoscience" 
  category="Core Data" 
-metadata="content.thumbnail,project_pi,project_funding,project_person,dif.usecontraints,content.citation"
 childtypes="type_geo_site,type_geo_borehole,type_map_folder"
 >
 
@@ -20,7 +20,7 @@ childtypes="type_geo_site,type_geo_borehole,type_map_folder"
 <column  name="show_map"  label="Show Map"  type="boolean"   showinhtml="false" default="true"  group="Display" />
 <column  name="show_type_summary"  label="Show Type Summary"  type="boolean"   showinhtml="false" default="true" />
 <column  name="show_search"  label="Show Search"  type="boolean"   showinhtml="false" default="true" />
- <wikimacro name="geo_metadata" isglobal="true"
+ <wikimacro name="xxxxxgeo_metadata" isglobal="true"
 label="Geo Metadata"><![CDATA[
 +div style="max-height:80vh;overflow-y:auto;"
 {{properties message="" inherited="true" metadata.types="content.license" includeTitle=false}}
@@ -36,8 +36,6 @@ label="Geo Metadata"><![CDATA[
 <!-- Properties-->
 <property name="record.file.class" value="org.ramadda.data.point.text.CsvFile"/>
 <property  name="icon"  value="/geo/project.png" />
-<property  name="search.metadatatypes"  value="" />
-<property  name="search.tabs"  value="list,map,display" />
 <property  name="form.area.show"  value="true" />
 <property  name="date.nullok"  value="true" />
 <property  name="form.resource.show"  value="false" />
@@ -101,7 +99,7 @@ message="" width="80%"  useThumbnail="true" }}
 showEntryType=true
 showAncestor=true ancestor=this
 metadataTypes=""
-entryTypes="super:type_core_base,type_data_file,type_geo_site,type_geo_borehole,super:type_document,group,type_map_folder,type_display_children"  
+#entryTypes="super:type_core_base,type_data_file,type_geo_site,type_geo_borehole,super:type_document,group,type_map_folder,type_display_children"  
 orderByTypes="name,relevant,createdate,date,size"  
 displayTypes="list,images,map,display" 
 includeNonImages=false
