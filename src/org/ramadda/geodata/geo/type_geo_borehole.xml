@@ -61,6 +61,10 @@ childtypes="type_map_folder,type_display_children,type_geo_core_images"
 -center
 -if
 -if
++if  haschildren=false
+:heading Information
+{{information details=true}}
+-if
 -col
 +col-4
 +center
@@ -90,9 +94,11 @@ map.singlePointZoom=7
 }}
 -if
 -if
++if  haschildren=true
 ----
 :heading Information
 {{information details=true}}
+-if
 -section]]></wiki>
 </type>
 </types>
