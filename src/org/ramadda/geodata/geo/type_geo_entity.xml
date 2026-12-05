@@ -10,12 +10,13 @@ into some types.xml file
  supercategory="Geoscience" 
  category="Core Data" 
 metadata="content.thumbnail,project_pi,project_funding,project_person,dif.usecontraints,content.citation"
-childtypes="type_geo_site,type_geo_borehole,type_map_folder"
+childtypes="super:type_geo_entity,type_map_folder"
+x="type_geo_site,type_geo_borehole"
 foruser="false"
 isgroup="true"
 >
- <wikimacro name="geo_metadata" isglobal="true"
-label="Geo Metadata"><![CDATA[
+ <wikimacro name="geo_metadata" isglobal="true" label="Geo Metadata">
+<![CDATA[
 +div style="max-height:80vh;overflow-y:auto;"
 {{properties message="" inherited="true" metadata.types="content.license" includeTitle=false}}
 {{properties message="" inherited="true" metadata.types="project_pi" includeTitle=true}}

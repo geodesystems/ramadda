@@ -77,11 +77,11 @@ message="" width="80%"  useThumbnail="true" }}
 -center
 -col
 -row
-+if property=show_search
 +if  haschildren=true 
++if property=show_search
 ----
 :vspace 1em
-:heading Search Site
+:heading Search Borehole Data
 {{display_entrylist   startWithAny=true  startWithAny=true  addAnyType=true  addAllTypes=true 
 showEntryType=true
 showAncestor=true ancestor=this
@@ -93,8 +93,7 @@ includeNonImages=false
 map.singlePointZoom=7
 }}
 -if
--if
-+if  haschildren=true
+:p
 ----
 :heading Information
 {{information details=true}}

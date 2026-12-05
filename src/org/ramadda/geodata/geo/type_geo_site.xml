@@ -45,7 +45,6 @@ childtypes="type_geo_borehole,type_map_folder,type_display_children,type_geo_cor
 -if
 -if
 +if  haschildren=false
-----
 :heading Information
 {{information details=true}}
 -if
