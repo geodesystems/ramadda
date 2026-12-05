@@ -210,7 +210,6 @@ var CreateType  = {
 	    if(input.length==0) {
 		console.log('could not find input:' + item.n);
 	    } else {
-		//		    console.log(item.n,input.attr('name'),item.v);
 		if(input.attr("type") === "checkbox") {
 		    if(String(item.v)==="true") {
 			input.prop('checked',true);
@@ -218,6 +217,11 @@ var CreateType  = {
 			input.prop('checked',false);
 		    }
 		} else {
+		    if(item.v &&
+		       (item.n=='extraxml' || item.n=='extraouterxml')) {
+			let lines = Math.max(6, Math.min(20, Utils.split(item.v,"\n").length));
+			input.attr('rows',lines);
+		    }
 		    input.val(item.v);
 		}
 	    }

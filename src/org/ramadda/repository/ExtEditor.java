@@ -2203,12 +2203,17 @@ public class ExtEditor extends RepositoryManager {
 
 	HU.formEntry(extra,"",HU.div("Must be valid XML",
 				     HU.clazz("ramadda-form-help")));
+	int columns = 80;
+	String extraXml = request.getString(ARG_EXTRA_XML,"");
+	int lines = Math.max(6, Math.min(20, Utils.split(extraXml,"\n").size()));
 	HU.formEntry(extra,"Extra XML:",
-		     HU.textArea(ARG_EXTRA_XML,request.getString(ARG_EXTRA_XML,""),4,50));
+		     HU.textArea(ARG_EXTRA_XML,extraXml,lines,columns));
+
+	lines = Math.max(6, Math.min(20, Utils.split(request.getString(ARG_EXTRA_OUTER_XML,""),"\n").size()));
 	HU.formEntry(extra,"Extra Outer XML:",
 		     HU.textArea(ARG_EXTRA_OUTER_XML,
-				 request.getString(ARG_EXTRA_OUTER_XML,""),4,50));	
-
+				 request.getString(ARG_EXTRA_OUTER_XML,""),lines,columns));	
+	
 
         extra.append(HU.formTableClose());	
 
