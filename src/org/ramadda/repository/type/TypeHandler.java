@@ -2584,12 +2584,29 @@ public class TypeHandler extends RepositoryManager {
 
 	for(NamedBuffer namedBuffer:contents) {
 	    String title   = namedBuffer.getName();
-	    entryTableOpen(request,buff);
-	    if(stringDefined(title)) {
-		buff.append(HU.row(HU.col(HU.div(title," class=\"formgroupheader\" "), " colspan=2 ")));
+	    Column column = (Column) namedBuffer.getProperty("column");
+	    boolean showToggle = false;
+	    boolean toggleOpen =true;
+	    if(column!=null) {
+		showToggle = Misc.equals(column.getProperty("showtoggle"),"true");
+		toggleOpen = !Misc.equals(column.getProperty("toggleopen"),"false");		
 	    }
-	    buff.append(namedBuffer.getBuffer());
-	    entryTableClose(request,buff);
+	    if(showToggle) {
+		StringBuilder tmp = new StringBuilder();
+		entryTableOpen(request,tmp);
+		tmp.append(namedBuffer.getBuffer());
+		entryTableClose(request,tmp);
+		buff.append(HU.makeShowHideBlock(title,
+						 tmp.toString(),toggleOpen,
+						 HU.clazz("ramadda-type-field-block")));
+	    } else {
+		entryTableOpen(request,buff);
+		if(stringDefined(title)) {
+		    buff.append(HU.row(HU.col(HU.div(title," class=\"formgroupheader\" "), " colspan=2 ")));
+		}
+		buff.append(namedBuffer.getBuffer());
+		entryTableClose(request,buff);
+	    }
 	}
 
     }
@@ -7287,6 +7304,8 @@ public class TypeHandler extends RepositoryManager {
     public interface Entries extends Supplier<List<Entry>> {
 	public List<Entry> get();
     }
+
+
 
     public static class Action {
 	private String id;
