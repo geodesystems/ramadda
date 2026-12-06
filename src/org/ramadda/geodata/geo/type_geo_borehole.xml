@@ -14,9 +14,9 @@ childtypes="type_map_folder,type_display_children,type_geo_core_images"
 >
 
 <!-- Columns-->
-<column  name="hole"  label="Hole"  type="string"  cansearch="true" />
+<column  name="hole"  label="Hole"  type="string"  cansearch="true"  />
 <column  name="hole_id"  label="Hole Id"  type="string"  cansearch="true" />
-<column  name="location"  label="Location"  type="string"  cansearch="true"   group="Location" />
+<column  name="location"  label="Location"  type="string"  cansearch="true"   group="Location" property.showtoggle="true"  />
 <column  name="location_type"  label="Location Type"  type="enumerationplus"  cansearch="true"  values="file:/org/ramadda/geodata/geo/resources/locationtypes.txt" />
 <column  name="location_id"  label="Location Id"  type="string"  cansearch="true" />
 <column  name="country"  label="Country"  type="enumerationplus"  cansearch="true" />
