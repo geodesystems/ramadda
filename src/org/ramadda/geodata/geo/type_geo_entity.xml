@@ -6,7 +6,7 @@ into some types.xml file
 <types>
 <type  name="type_geo_entity" 
  description="Geo Entity" 
- handler="org.ramadda.repository.type.TypeHandler" 
+ handler="org.ramadda.repository.type.GenericTypeHandler" 
  supercategory="Geoscience" 
  category="Core Data" 
 metadata="content.thumbnail,project_pi,project_funding,project_person,dif.usecontraints,content.citation"
@@ -15,6 +15,15 @@ x="type_geo_site,type_geo_borehole"
 foruser="false"
 isgroup="true"
 >
+
+<!-- Columns-->
+<column  name="location_name"  label="Location Name"  type="string"  cansearch="true"   group="Locale"   property.showtoggle="true"  property.locationbefore="true"   property.toggleopen="false" />
+<column  name="location_type"  label="Location Type"  type="enumerationplus"  cansearch="true"  values="file:/org/ramadda/geodata/geo/resources/locationtypes.txt" />
+<column  name="location_id"  label="Location Id"  type="string"  cansearch="true" />
+<column  name="country"  label="Country"  type="enumerationplus"  cansearch="true" />
+<column  name="state_province"  label="State Province"  type="enumerationplus"  cansearch="true" />
+<column  name="county_region"  label="County Region"  type="enumerationplus"  cansearch="true" />
+<column  name="position_note"  label="Position"  type="string"  cansearch="true" />
  <wikimacro name="geo_metadata" isglobal="true" label="Geo Metadata">
 <![CDATA[
 +div style="max-height:80vh;overflow-y:auto;"
@@ -33,5 +42,8 @@ isgroup="true"
 <property  name="search.metadatatypes"  value="" />
 <property  name="search.tabs"  value="list,map,display" />
 <property  name="date.nullok"  value="true" />
+<property  name="location.property.toggleopen"  value="false" />
+<property  name="html.basic.label"  value="Basic Information" />
+<property  name="html.basic.showtoggle"  value="true" />
 </type>
 </types>
