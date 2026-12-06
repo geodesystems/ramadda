@@ -1798,6 +1798,19 @@ public class TypeHandler extends RepositoryManager {
 	return flushedFromCache;
     }
 
+    public String getColumnProperty(Column column, String name,String dflt) {
+	String value = column.getProperty(name,null);
+	if(value==null) {
+	    value = getTypeProperty(column.getName()+".property." + name,null);
+	    //	    System.err.println("getProperty:" +column.getName()+".property." + name+" value:" + value);
+	}
+	if(value==null) {
+	    value = dflt;
+	}
+	return value;
+    }
+
+
     public boolean getTypeProperty(String name, boolean dflt) {
         return getProperty((Entry) null, name, dflt);
     }
@@ -2476,8 +2489,12 @@ public class TypeHandler extends RepositoryManager {
 				      Appendable buff)
 	throws Exception {
 	List<NamedBuffer> contents = new ArrayList<NamedBuffer>();
-	String mainLabel = getProperty(entry,"html.mainlabel","");
-	NamedBuffer sb =  NamedBuffer.append(contents,mainLabel,null);
+	String mainLabel = getProperty(entry,"html.basic.label",
+				       getProperty(entry,"html.mainlabel",""));
+
+	NamedBuffer basicBuff =  NamedBuffer.append(contents,mainLabel,null,
+						    "showtoggle",getProperty(entry,"html.basic.showtoggle","false"),
+						    "toggleopen",getProperty(entry,"html.basic.toggleopen","true"));
 	request.put("addmap","true");
         OutputType    output = request.getOutput();
         if (displayTemplatePath != null) {
@@ -2503,42 +2520,42 @@ public class TypeHandler extends RepositoryManager {
 		if(field.startsWith("!")) {
 		    seen.add(field.substring(1));
 		} else if(field.equals("ark"))
-		    addArkToHtml(request,typeHandler,entry,sb);
+		    addArkToHtml(request,typeHandler,entry,basicBuff);
 		else if(field.equals(ARG_TYPE))
-		    addTypeToHtml(request,typeHandler,entry,sb);
+		    addTypeToHtml(request,typeHandler,entry,basicBuff);
 		else if(field.equals("resource"))
-		    addResourceToHtml(request,typeHandler,entry,sb);
+		    addResourceToHtml(request,typeHandler,entry,basicBuff);
 		else if(field.equals("image"))
-		    addImageToHtml(request,typeHandler,entry,sb);
+		    addImageToHtml(request,typeHandler,entry,basicBuff);
 		else if(field.equals("description"))
-		    addDescriptionToHtml(request,typeHandler,entry,sb);
+		    addDescriptionToHtml(request,typeHandler,entry,basicBuff);
 		else if(field.equals("createdate"))
-		    addCreateDateToHtml(request,typeHandler,entry,sb);
+		    addCreateDateToHtml(request,typeHandler,entry,basicBuff);
 		else if(field.equals(FIELD_DATE))
-		    addDateToHtml(request,typeHandler,entry,sb);
+		    addDateToHtml(request,typeHandler,entry,basicBuff);
 		else if(field.equals("location")) {
 		    if(showLocation) {
-			addLocationToHtml(request,typeHandler,entry,sb,seen);
+			addLocationToHtml(request,typeHandler,entry,basicBuff,seen);
 		    }
 		}
 		else if(field.equals("owner"))
-		    addOwnerToHtml(request,typeHandler,entry,sb);								
+		    addOwnerToHtml(request,typeHandler,entry,basicBuff);								
 		//		else if(field.equals("altitude"))
-		//		    addAltitudeToHtml(request,typeHandler,entry,sb);
+		//		    addAltitudeToHtml(request,typeHandler,entry,basicBuff);
 		else if(field.equals("_columns")) {
 		    addColumnsToHtml(request,typeHandler, entry, contents,seen);
 		} else if(field.equals("_default")) {
-		    getInnerEntryContent(entry, request, null, output,
-					 showDescription, showResource, true,
-					 props,seen,forOutput,contents);
+		    contents = getInnerEntryContent(entry, request, null, output,
+						    showDescription, showResource, true,
+						    props,seen,forOutput,contents);
 		} else {
-		    addColumnToHtml(request, typeHandler,entry,field, contents);
+		    addColumnToHtml(request, typeHandler,entry,field, contents,seen);
 		}
 	    }
 	} else {
-	    getInnerEntryContent(entry, request, null, output,
-				 showDescription, showResource, true,
-				 props,seen,forOutput,contents);
+	    contents = getInnerEntryContent(entry, request, null, output,
+					    showDescription, showResource, true,
+					    props,seen,forOutput,contents);
 	}
 
 	String macros = Utils.getProperty(props,"macros",null);
@@ -2551,7 +2568,6 @@ public class TypeHandler extends RepositoryManager {
 		}
 	    }
 	}
-
 
 	applyContents(request, buff,contents);
     }
@@ -2585,11 +2601,11 @@ public class TypeHandler extends RepositoryManager {
 	for(NamedBuffer namedBuffer:contents) {
 	    String title   = namedBuffer.getName();
 	    Column column = (Column) namedBuffer.getProperty("column");
-	    boolean showToggle = false;
-	    boolean toggleOpen =true;
+	    boolean showToggle = Misc.equals(namedBuffer.getProperty("showtoggle","false"),"true");
+	    boolean toggleOpen = Misc.equals(namedBuffer.getProperty("toggleopen","true"),"true");	    
 	    if(column!=null) {
-		showToggle = Misc.equals(column.getProperty("showtoggle"),"true");
-		toggleOpen = !Misc.equals(column.getProperty("toggleopen"),"false");		
+		showToggle = Misc.equals(getColumnProperty(column, "showtoggle","false"),"true");
+		toggleOpen = Misc.equals(getColumnProperty(column, "toggleopen","true"), "true");		
 	    }
 	    if(showToggle) {
 		StringBuilder tmp = new StringBuilder();
@@ -3162,23 +3178,23 @@ public class TypeHandler extends RepositoryManager {
 	return link;
     }
 
-    public void getInnerEntryContent(Entry entry, Request request,
-				     TypeHandler typeHandler, OutputType output,
-				     boolean showDescription, boolean showResource,
-				     boolean linkToDownload, Hashtable props,HashSet<String> seen,
-				     boolean forOutput,
-				     List<NamedBuffer>  contents)
+    public List<NamedBuffer>
+	getInnerEntryContent(Entry entry, Request request,
+			     TypeHandler typeHandler, OutputType output,
+			     boolean showDescription, boolean showResource,
+			     boolean linkToDownload, Hashtable props,HashSet<String> seen,
+			     boolean forOutput,
+			     List<NamedBuffer>  contents)
 	throws Exception {
-
 	if(seen==null) seen=new HashSet<String>();
         if (typeHandler == null) {
             typeHandler = this;
         }
         if (parent != null) {
-            parent.getInnerEntryContent(entry, request, typeHandler,
+            contents = parent.getInnerEntryContent(entry, request, typeHandler,
 					output, showDescription, showResource, linkToDownload,
 					props,seen,forOutput,contents);
-	    return;
+	    return contents;
         }
 
 	String showDateS=Utils.getProperty(props,"showDate",null);
@@ -3188,7 +3204,7 @@ public class TypeHandler extends RepositoryManager {
 		Appendable sb = contents.get(contents.size()-1);
 		addDateToHtml(request,typeHandler,entry,sb);
 	    }
-            return;
+            return contents;
         }
 
         boolean showDate = typeHandler.okToShowInHtml(entry, ARG_DATE, true);
@@ -3264,7 +3280,7 @@ public class TypeHandler extends RepositoryManager {
 	    if(!seen.contains("owner"))
 		addOwnerToHtml(request,typeHandler,entry,sb);
 	}
-	if(justBasic) return;
+	if(justBasic) return contents;
 
 	if (forOutput||showDate) {
 	    if(!seen.contains(FIELD_DATE))
@@ -3277,9 +3293,13 @@ public class TypeHandler extends RepositoryManager {
 	}
 
 	boolean showLocation  =Utils.getProperty(props,"showLocation",true);
+	if(showLocation) {
+
+	}
 	if(showLocation && !seen.contains("location")) {
 	    addLocationToHtml(request,typeHandler,entry,sb,seen);								
 	}
+	return contents;
     }
 
     public void addTypeToHtml(Request request, TypeHandler typeHandler,Entry entry,Appendable sb) throws Exception {
@@ -3390,10 +3410,10 @@ public class TypeHandler extends RepositoryManager {
     }
 
     public void addColumnToHtml(Request request,
-				  TypeHandler typeHandler,
-				  Entry entry,
-				  String columnName,
-				  List<NamedBuffer> contents) throws Exception {
+				TypeHandler typeHandler,
+				Entry entry,
+				String columnName,
+				List<NamedBuffer> contents,HashSet<String> seen) throws Exception {
     }
 
     public void addArkToHtml(Request request, TypeHandler typeHandler,Entry entry,Appendable sb) throws Exception {
@@ -3418,7 +3438,9 @@ public class TypeHandler extends RepositoryManager {
 
     public void addLocationToHtml(Request request, TypeHandler typeHandler,Entry entry,Appendable sb,
 				  HashSet<String> seen) throws Exception {
-	if(seen.contains("location")) return;
+	if(seen.contains("location")) {
+	    return;
+	}
 	seen.add("location");
 	if(entry.hasAreaDefined(request)) {
 	    addEntryProperty(request, sb,"Bounds",entry.getBoundsString(request,true));

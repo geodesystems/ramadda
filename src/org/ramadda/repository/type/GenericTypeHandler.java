@@ -751,12 +751,12 @@ public class GenericTypeHandler extends TypeHandler {
     }
 
     @Override
-    public void getInnerEntryContent(Entry entry, Request request,
-				     TypeHandler typeHandler, OutputType output,
-				     boolean showDescription, boolean showResource,
-				     boolean linkToDownload, Hashtable props,HashSet<String> seen,
-				     boolean forOutput,
-				     List<NamedBuffer> contents )
+    public List<NamedBuffer> getInnerEntryContent(Entry entry, Request request,
+						  TypeHandler typeHandler, OutputType output,
+						  boolean showDescription, boolean showResource,
+						  boolean linkToDownload, Hashtable props,HashSet<String> seen,
+						  boolean forOutput,
+						  List<NamedBuffer> contents )
             throws Exception {
         if (typeHandler == null) {
             typeHandler = this;
@@ -766,19 +766,33 @@ public class GenericTypeHandler extends TypeHandler {
 	if(seen==null) seen=new HashSet<String>();
 
         boolean justBasic =Utils.getProperty(props,"justBasic",false);
-        super.getInnerEntryContent(entry, request,
-				   typeHandler, output, showDescription,
-				   showResource, linkToDownload, props,seen,forOutput,contents);
+	List<NamedBuffer> columnContents = null;
 	boolean showColumns = Utils.getProperty(props,"showColumns",false);
-	if(showColumns) {
-	    addColumnsToHtml(request,typeHandler, entry, contents,seen);
-	    return;
+	if (!showColumns && (Misc.equals(props.get("showDetails"), "false") || justBasic)) {
+	    showColumns = false;
+        } else {
+	    showColumns=true;
 	}
-        if (!showColumns && (Misc.equals(props.get("showDetails"), "false") || justBasic)) {
-            return;
-        }
 
-	addColumnsToHtml(request,typeHandler, entry, contents,seen);
+	//Do the columns first 
+	if(showColumns) {
+	    columnContents = new ArrayList<NamedBuffer>();
+	    addColumnsToHtml(request,typeHandler, entry, columnContents,seen);
+	}
+
+
+        contents =
+	    super.getInnerEntryContent(entry, request,
+				       typeHandler, output, showDescription,
+				       showResource, linkToDownload, props,seen,forOutput,contents);
+	if(columnContents!=null) {
+	    if(getTypeProperty("html.columns.first",false)) {
+		columnContents.addAll(contents);
+		return columnContents;
+	    }
+	    contents.addAll(columnContents);
+	}
+	return contents;
     }
 
     @Override
@@ -814,7 +828,10 @@ public class GenericTypeHandler extends TypeHandler {
 		*/
 		NamedBuffer buff= NamedBuffer.append(contents,column.getDisplayGroup(),null,"column",column);
 
-		
+		if(Misc.equals(column.getProperty("locationbefore"),"true")) {
+		    addLocationToHtml(request,typeHandler,entry,buff,seen);
+		}
+
 		if(dateBeforeColumn!=null && column.getName().equals(dateBeforeColumn)) {
 		    addDateToHtml(request,typeHandler,entry,buff,true);
 		}
@@ -832,7 +849,7 @@ public class GenericTypeHandler extends TypeHandler {
     @Override
     public void addColumnToHtml(Request request, TypeHandler typeHandler,
 				Entry entry,String columnName,
-				List<NamedBuffer> contents) throws Exception {
+				List<NamedBuffer> contents, HashSet<String> seen) throws Exception {
 	Column column =findColumn(columnName);
 	if(column==null) return;
 	Object[]      values = getEntryValues(entry);
