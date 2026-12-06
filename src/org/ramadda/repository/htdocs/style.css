@@ -6206,7 +6206,11 @@ wiki {
     text-decoration:underline;
     color:blue;
 }
-.ramadda-user-form-header, .formgroupheader {
+
+
+.ramadda-type-field-block, 
+.ramadda-user-form-header,
+.formgroupheader {
     background:var(--highlight-background);
     border-top-left-radius: var(--default-radius);
     border-top-right-radius: var(--default-radius);
@@ -6220,6 +6224,10 @@ wiki {
     font-weight: bold;
 }
 
+
+.ramadda-type-field-block {
+    cursor:pointer;
+}
 
 .ramadda-entry-subgroup {
     display:inline-block;
