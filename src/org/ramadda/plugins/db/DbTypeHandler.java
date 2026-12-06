@@ -1220,19 +1220,20 @@ public class DbTypeHandler extends PointTypeHandler implements DbConstants /* Bl
     }
 
     @Override
-    public void  getInnerEntryContent(Entry entry, Request request,
-				      TypeHandler typeHandler, OutputType output,
-				      boolean showDescription, boolean showResource,
-				      boolean linkToDownload,
-				      Hashtable props,
-				      HashSet<String> seen,
-				      boolean forOutput,
-				      List<NamedBuffer> contents)
+    public List<NamedBuffer>
+	getInnerEntryContent(Entry entry, Request request,
+			     TypeHandler typeHandler, OutputType output,
+			     boolean showDescription, boolean showResource,
+			     boolean linkToDownload,
+			     Hashtable props,
+			     HashSet<String> seen,
+			     boolean forOutput,
+			     List<NamedBuffer> contents)
             throws Exception {
-	super.getInnerEntryContent(entry, request,
-				   typeHandler, output,
-				   showDescription, showResource,
-				   linkToDownload, props,seen,forOutput,contents);
+	contents = super.getInnerEntryContent(entry, request,
+					      typeHandler, output,
+					      showDescription, showResource,
+					      linkToDownload, props,seen,forOutput,contents);
 
         DbInfo              dbInfo     = getDbInfo();
 	String url =request.getAbsoluteUrl("/db/upload?entryid=" + entry.getId());
@@ -1244,6 +1245,7 @@ public class DbTypeHandler extends PointTypeHandler implements DbConstants /* Bl
 	}
 	url+="&amp;key=HIDDEN";
 	contents.get(contents.size()-1).append(HU.formEntry("Upload URL:",url));
+	return contents;
     }
 
     public Result processEntryAction(Request request, Entry entry)
