@@ -7,11 +7,13 @@ package org.ramadda.util;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Hashtable;
 import java.util.List;
 
 public class NamedBuffer implements Appendable {
     private String name;
     private StringBuilder buffer = new StringBuilder();
+    private Hashtable properties;
 
     public NamedBuffer(String name) {
 	if(name==null) name="";
@@ -23,17 +25,39 @@ public class NamedBuffer implements Appendable {
         buffer.append(b);
     }
 
+    public void putProperty(Object key, Object value) {
+	if(properties == null) properties=new Hashtable();
+	properties.put(key,value);
+    }
+
+    public Object getProperty(Object key) {
+	if(properties == null) return null;
+	return properties.get(key);
+    }
+
+
     public static NamedBuffer append(List<NamedBuffer> list,
-				  String label, String contents) throws Exception {
+				     String label, String contents,
+				     Object...props) throws Exception {
 	NamedBuffer buffer =null;
+	boolean newBuffer = false;
+
 	if(list.size()==0) {
 	    list.add(buffer=new NamedBuffer(label));
+	    newBuffer = true;
 	} else {
 	    buffer = list.get(list.size()-1);
 	}
 	if(label!=null && label.length()>0 && !buffer.name.equals(label)) {
 	    list.add(buffer=new NamedBuffer(label));
+	    newBuffer = true;
 	}
+	if(newBuffer) {
+	    for(int i=0;i<props.length;i+=2) {
+		buffer.putProperty(props[i],props[i+1]);
+	    }
+	}
+	
 
 	if(contents!=null)
 	    buffer.append(contents);
