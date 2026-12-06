@@ -31,9 +31,17 @@ public class NamedBuffer implements Appendable {
 	properties.put(key,value);
     }
 
+    public Object getProperty(Object key,Object dflt) {
+	if(properties == null) return dflt;
+	Object value = properties.get(key);
+	if(value == null) return dflt;
+	return value;
+    }
+
+
     public Object getProperty(Object key) {
-	if(properties == null) return null;
-	return properties.get(key);
+	return getProperty(key,null);
+
     }
 
 
