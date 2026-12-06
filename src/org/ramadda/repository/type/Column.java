@@ -28,6 +28,8 @@ import org.ramadda.util.sql.Clause;
 import org.ramadda.util.sql.SqlUtil;
 
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NamedNodeMap;
 
 import ucar.unidata.util.DateUtil;
 import ucar.unidata.util.Misc;
@@ -344,6 +346,16 @@ public class Column implements DataTypes, Constants, Cloneable {
             properties.put(XU.getAttribute(propNode, "name"),
                            XU.getAttribute(propNode, "value"));
         }
+
+	NamedNodeMap attributes = element.getAttributes();
+	for (int i = 0; i < attributes.getLength(); i++) {
+	    Node attr = attributes.item(i);
+	    String name = attr.getNodeName();
+	    if (name.startsWith("property.")) {
+		properties.put(name.substring("property.".length()),attr.getNodeValue());
+	    }
+	}
+
 
         List displayNodes = XU.findChildren(element, "display");
         for (int i = 0; i < displayNodes.size(); i++) {
