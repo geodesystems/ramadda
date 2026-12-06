@@ -812,7 +812,9 @@ public class GenericTypeHandler extends TypeHandler {
 		    }
 		}
 		*/
-		NamedBuffer buff= NamedBuffer.append(contents,column.getDisplayGroup(),null);
+		NamedBuffer buff= NamedBuffer.append(contents,column.getDisplayGroup(),null,"column",column);
+
+		
 		if(dateBeforeColumn!=null && column.getName().equals(dateBeforeColumn)) {
 		    addDateToHtml(request,typeHandler,entry,buff,true);
 		}
