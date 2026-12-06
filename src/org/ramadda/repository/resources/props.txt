@@ -92,6 +92,12 @@ html.createdate.show=false
 html.owner.show=false
 html.resource.show=true
 
+column_name.property.toggleopen=false
+html.basic.label=Basic Information
+html.basic.showtoggle=true
+html.basic.toggleopen=false
+html.columns.first=true
+
 
 #Don't show the entry type
 html.type.show=false

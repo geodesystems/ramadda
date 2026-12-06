@@ -44,6 +44,8 @@ showempty="false"
 group="Column group"
 subgroup="Sub group"
 
+property.showtoggle="true"
+property.toggleopen="false"
 
 
 #is column editable
