@@ -4238,6 +4238,7 @@ img.metadata-tag-selected {
 .ramadda-select2-icon {
     width:18px;
     margin-right:4px;
+    margin-left: 4px;
 }
 
 .select2-selection__choice {
