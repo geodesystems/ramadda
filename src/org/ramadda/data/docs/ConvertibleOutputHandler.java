@@ -379,6 +379,8 @@ public class ConvertibleOutputHandler extends OutputHandler {
                 }
                 newFiles = new ArrayList<String>();
                 csvUtil  = new Seesv(args, runDir);
+
+
 		csvUtil.setIsVerifiedUser(!request.isAnonymous());
                 csvUtil.setInteractive(true);
                 csvUtil.setPropertyProvider(getRepository());
@@ -405,7 +407,7 @@ public class ConvertibleOutputHandler extends OutputHandler {
                 for (Entry e : entries) {
                     //              System.err.println("\tentry:" + e);
                     outputConvertProcessInner(request, process, e, csvUtil,
-                            destDir, runDir, args, newFiles);
+					      destDir, runDir, args, newFiles);
                     if ( !csvUtil.getOkToRun()) {
                         break;
                     }
@@ -551,11 +553,16 @@ public class ConvertibleOutputHandler extends OutputHandler {
 	    } else {
 		files.add(new IO.Path(path));
 	    }
+	    String filePrefix = IOUtil.stripExtension(getStorageManager().getFileTail(
+										      entry.getResource().getPath()));
+	    String fileName = filePrefix +  fileSuffix;
+	    if(fileName.indexOf("_processed")<0) {
+		fileName = filePrefix +  "_processed" + fileSuffix;
+		
+	    }
             File f = getStorageManager().makeTmpFile(
                          runDir,
-                         IOUtil.stripExtension(
-                             getStorageManager().getFileTail(
-                                 entry.getResource().getPath())) + fileSuffix);
+                         fileName);
 
             csvUtil.setOutputFile(f);
 	    //	    System.err.println("\tcalling csvUtil.run:" + f);
