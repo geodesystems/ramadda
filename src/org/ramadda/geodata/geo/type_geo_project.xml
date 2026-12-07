@@ -54,7 +54,7 @@ label="Geo Metadata"><![CDATA[
 singlePointZoom="7"
 entries="this,children,childrenof:type:type_map_folder" 
 height=450px
-dontList="this" listInMap=true
+dontList="this" listInMap=true listHeight=350px
 orderby=entryorder_up,name_up 
  showBounds=false 
 }}
