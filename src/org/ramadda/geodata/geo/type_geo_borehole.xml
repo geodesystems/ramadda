@@ -14,16 +14,16 @@ childtypes="type_map_folder,type_display_children,type_geo_core_images"
 >
 
 <!-- Columns-->
-<column  name="hole"  label="Hole"  type="string"  cansearch="true" group="Hole" property.showtoggle="true"  />
+<column  name="hole"  label="Hole"  type="string"  cansearch="true" group="Hole" property.showtoggle="true" />
 <column  name="hole_id"  label="Hole Id"  type="string"  cansearch="true" />
 <column  name="sample_type"  label="Sample Type"  type="enumerationplus"  group="Sample" property.showtoggle="true"  cansearch="true"  values="file:/org/ramadda/geodata/geo/resources/sampletypes.txt" />
 <column  name="platform"  label="Platform"  type="enumerationplus"  cansearch="true" property.showtoggle="true"  group="Drilling Platform" />
 <column  name="platform_name"  label="Platform Name"  type="string"  cansearch="true" />
 <column  name="platform_type"  label="Platform Type"  type="enumerationplus"  cansearch="true"  values="file:/org/ramadda/geodata/geo/resources/platformtypes.txt" />
-<column  name="water_depth"  label="Water Depth"  type="double"  cansearch="true" property.showtoggle="true"  group="Measurements"   default="NaN" />
+<column  name="water_depth"  label="Water Depth"  type="double"  cansearch="true" property.showtoggle="true"  group="Measurements"  default="NaN" />
 <column  name="depth_of_sample_top"  label="Depth Of Sample Top"  type="double"  cansearch="true"  default="NaN" />
-<column  name="sections_minimum_mblf_t"  label="Sections Minimum Mblf T"  type="double"  cansearch="true"  default="NaN" />
 <column  name="depth_of_sample_bottom"  label="Depth Of Sample Bottom"  type="double"  cansearch="true"  default="NaN" />
+<column  name="sections_minimum_mblf_t"  label="Sections Minimum Mblf T"  type="double"  cansearch="true"  default="NaN" />
 <column  name="sections_maximum_mblf_b"  label="Sections Maximum Mblf B"  type="double"  cansearch="true"  default="NaN" />
 <column  name="azimuth"  label="Azimuth"  type="double"  cansearch="true"  default="NaN" />
 <column  name="dip"  label="Dip"  type="double"  cansearch="true" default="NaN" />
