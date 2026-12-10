@@ -1,4 +1,4 @@
-var build_date="RAMADDA build date: Sun Dec  6 08:15:48 MST 2026";
+var build_date="RAMADDA build date: Thu Dec 10 07:12:02 MST 2026";
 
 /**
    Copyright (c) 2008-2025 Geode Systems LLC
@@ -5921,6 +5921,7 @@ function DisplayThing(argId, argProperties) {
 	},
         getRecordHtml: function(record, fields, template, props, debug) {
 	    props= props??{};
+	    let returnProps  = props.returnProps??{};
 	    if(!props.labelStyle) props.labelStyle=this.getLabelStyle();
 	    fields = this.getFields(fields);
 	    if(!fields) return "";
@@ -5928,11 +5929,40 @@ function DisplayThing(argId, argProperties) {
 	    let link  =  dflt.linkField?record.getValue(dflt.linkField.getIndex()):null;
             let showGeo = this.getTooltipShowGeo();
 	    if(template=="") return "";
-	    if(!Utils.stringDefined(template))
+	    if(!Utils.stringDefined(template)) {
 		template = this.getProperty("recordTemplate");
-
+	    }
+	    
 	    if(Utils.stringDefined(template)) {
-		if(!template.startsWith("${default") && template!="${fields}") {
+		if(template.startsWith('wiki:')) {
+		    let wiki = template.substring('wiki:'.length);
+		    let divId = HU.getUniqueId('entry');
+		    let div = HU.div([ATTR_ID, divId],
+				     HU.center(HU.image(RamaddaUtil.getCdnUrl('/icons/mapprogress.gif'),
+							[ATTR_WIDTH,HU.px(60)])));
+		    if(!returnProps.callbacks) {
+			returnProps.callbacks =[];
+		    }
+		    returnProps.callbacks.push(()=>{
+			let idField  = record.getField('entryid');
+			if(!idField)idField  = record.getField('id');
+			if(!idField) {
+			    jqid(divId).html('No entry ID field available');
+			    return;
+			}
+			let entryId  = idField.getValue(record);
+			wiki = wiki.replace(/\\n/g,'\n');
+			this.wikify(wiki,entryId,
+				    (html)=>{
+					jqid(divId).html(html);
+				    },
+				    (error)=>{
+					jqid(divId).html(error);
+				    });
+
+		    });
+		    return div;
+		} else 	if(!template.startsWith("${default") && template!="${fields}") {
 		    return this.applyRecordTemplate(record,this.getDataValues(record), fields, template, null, null,debug);
 		}
 	    }
@@ -8021,8 +8051,8 @@ function RamaddaDisplay(argDisplayManager, argId, argType, argProperties) {
         hasEntries: function() {
             return this.entries != null && this.entries.length > 0;
         },
-        getWaitImage: function() {
-            return HU.image(RamaddaUtil.getCdnUrl("/icons/progress.gif"));
+        getWaitImage: function(attrs) {
+            return HU.image(RamaddaUtil.getCdnUrl("/icons/progress.gif"),attrs);
         },
 	useDisplayMessage:function() {
 	    return true;
@@ -16912,6 +16942,10 @@ PointRecord.prototype =  {
     },    
     getFields: function() {
 	return this.fields;
+    },
+    getField:function(id) {
+	if(!this.fields) return null;
+	return this.fields.find(f => f.getId() == id);
     },
     getValueFromField:function(id) {
 	let value = null;
@@ -36569,6 +36603,7 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 	 tt:'Initial sort order'},
         {p:'showOrderBy',d:true,ex: 'true'},
         {p:'doSearch',d: true,tt:'Apply search at initial display'},
+	{p:'maxEntries',tt:'Default max entries',d:DEFAULT_MAX},
         {p:'showText',d: true},
         {p:'showName',d: true},
         {p:'showDescription',d: false},		
@@ -36597,10 +36632,7 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 	{p:'createDateLabel'},
 	{p:'changeDateLabel'},		
 	{p:'areaLabel'},
-	{p:'showColumns',
-	 tt:'Comma separated list of entry columns to show'},
-
-
+	{p:'showColumns', tt:'Comma separated list of entry columns to show'},
 
 	{label:'Search Form Layout'},
 	{p:'searchHeaderLabel',d: LABEL_SEARCH},
@@ -36633,6 +36665,8 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 	{p:'showSnippetInList',ex:'true'},
 
 	{p:'nameStyle',tt:'Css style to apply to the entry name'},
+	{p:'map.tooltip',tt:'Wiki map popup',
+	 ex:'wiki::heading {{name link=true }}\n{{tabletree}}'},
 	{p:'showIcon',tt:'Show the entry icon in the output'},
 	{p:'showThumbnail'},
 	{p:'placeholderImage',ex:'/repository/images/placeholder.png'},
@@ -36967,14 +37001,14 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 		html+=HU.formEntryLabel('Header Template',HU.input('',title,
 								   [ATTR_ID,_this.domId('download_title'),
 								    ATTR_SIZE,30]));
-								   
+		
 
 		html+=HU.formEntry('',HU.checkbox('',
 						  [ATTR_ID,_this.domId('allcolumns')],
 						  true,'Include all fields'));
 		html+=HU.formEntry('',HU.checkbox('',
 						  [ATTR_ID,_this.domId('separatetypes')],
-						   true,'Separate Types'));		
+						  true,'Separate Types'));		
 		html+=HU.formTableClose();
 		html+=HU.makeOkCancelButtons();
 		let dialog = HU.makeDialog({content:html,
@@ -36995,7 +37029,7 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 		    }
 		    if(!HU.isChecked(_this.jq('separatetypes'))) {
 			url = HU.url(url,'separatetypes','false','tags','_none_','showtype','true');
-//			title='Entries';
+			//			title='Entries';
 		    }	    		    
 		    url = HU.url(url,ARG_TITLE,title);
 		    _this.doDownload(url,null,size);
@@ -37131,7 +37165,7 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 	    let entryType;
             if (this.haveTypes) {
                 entryType = this.getFieldValue(this.getDomId(ID_TYPE_FIELD),
-							settings.entryType);
+					       settings.entryType);
 		if(entryType && (this.typeList==null || this.typeList.length>1) ) {
 		    this.addToDocumentUrl(ID_TYPE_FIELD,entryType);
 		} else {
@@ -37654,10 +37688,10 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 	    buttonLabel = LABEL_SEARCH;
 	    let buttons = [];
 	    let searchButton = HU.span([ATTR_ID, this.getDomId(ID_SEARCH),
-				  ATTR_CLASS,
-				  HU.classes(CLASS_BUTTON,
-					     this.getUniqueClass('searchbutton'),
-					     'display-search-button',CLASS_CLICKABLE)], buttonLabel);
+					ATTR_CLASS,
+					HU.classes(CLASS_BUTTON,
+						   this.getUniqueClass('searchbutton'),
+						   'display-search-button',CLASS_CLICKABLE)], buttonLabel);
 	    buttons.push(searchButton);
 	    if(this.getProperty('addDownloadXls',false)) {
 		buttons.push(HU.span([ATTR_ID, this.getDomId(ID_DOWNLOAD_XLSX),
@@ -37780,8 +37814,8 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
             if (this.getShowType()) {
 		if(this.typeList == null || this.typeList.length==0) {
                     widgetMap['types'] = HU.div([ATTR_STYLE,HU.css(CSS_MARGIN_BOTTOM,HU.px(4)),
-						ATTR_ID, this.getDomId(ID_TYPE_DIV)],
-					       HU.span([ATTR_CLASS, "display-loading"], "Loading types..."));
+						 ATTR_ID, this.getDomId(ID_TYPE_DIV)],
+						HU.span([ATTR_CLASS, "display-loading"], "Loading types..."));
 		} else {
 		    widgetMap['types'] =
 			HU.div([ATTR_STYLE,HU.css(CSS_MARGIN_BOTTOM,HU.px(4)),
@@ -37856,8 +37890,8 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 		extra += HU.hidden('',ancestor??'',[ATTR_ID,aid+'_hidden']);
 		input = HU.hbox([input,clear]);
 		widgetMap['ancestor']=this.addWidget('Search Under',
-				      HU.div([ATTR_ID,this.domId(ID_SEARCH_ANCESTOR)],input),
-				      {toggleClose:!Utils.stringDefined(ancestor)});
+						     HU.div([ATTR_ID,this.domId(ID_SEARCH_ANCESTOR)],input),
+						     {toggleClose:!Utils.stringDefined(ancestor)});
 	    }
 
 
@@ -37892,9 +37926,9 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 	    let dateWidget='';
             if (this.getShowDate()) {
                 this.dateRangeWidget = new DateRangeWidget(this,'date',
-							 	 {startLabel:'Start',
-								  endLabel:'End',
-								  header:'Date:'});
+							   {startLabel:'Start',
+							    endLabel:'End',
+							    header:'Date:'});
 		let label=this.getLabel(this.getStartDateLabel());
 		if(Utils.stringDefined(label))
                     extra += this.addWidget(label, HU.div([ATTR_ID,this.domId(ID_SEARCH_DATE_RANGE)],
@@ -37974,9 +38008,10 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
             extra +=HU.div([ATTR_STYLE,HU.css(CSS_MARGIN_TOP,HU.em(1),CSS_BORDER_TOP,CSS_BASIC_BORDER),
 			    ATTR_CLASS,'display-search-widget'],
 			   HU.b(recordsLabel) +' '+
-			   HU.input('',  DEFAULT_MAX, [ATTR_CLASS,CLASS_SIMPLESEARCH_INPUT,
-						       ATTR_ID,this.domId(ID_SEARCH_MAX),
-						       ATTR_SIZE,5]));
+			   HU.input('',  this.getMaxNumberOfEntries(),
+				    [ATTR_CLASS,CLASS_SIMPLESEARCH_INPUT,
+				     ATTR_ID,this.domId(ID_SEARCH_MAX),
+				     ATTR_SIZE,5]));
 
 	    extra+=HU.center(searchButton);
 
@@ -38036,7 +38071,7 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 	    this.jq(ID_SEARCH_BAR).find('[column]').remove();
             let settings = this.getSearchSettings();
             settings.skip = 0;
-            settings.setMax(DEFAULT_MAX);
+            settings.setMax(this.getMaxNumberOfEntries());
 	    let type = this.getFieldValue(this.getDomId(ID_TYPE_FIELD),
 					  settings.entryType);
 	    settings.entryType = type;
@@ -38372,14 +38407,14 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
                 select += catMap[cats[i]];
 		select += HU.close(TAG_OPTGROUP);
 		select +='\n';
-/*
-			    HU.tag(TAG_OPTION, [ATTR_CATEGORY,'true',
-						ATTR_DISABLED,null,
-						ATTR_CLASS, 'display-typelist-category',
-						ATTR_TITLE, '',
-						ATTR_VALUE, ''], type.getCategory());
-*/		
-		    
+		/*
+		  HU.tag(TAG_OPTION, [ATTR_CATEGORY,'true',
+		  ATTR_DISABLED,null,
+		  ATTR_CLASS, 'display-typelist-category',
+		  ATTR_TITLE, '',
+		  ATTR_VALUE, ''], type.getCategory());
+		*/		
+		
             }
 
             select += HU.closeTag(TAG_SELECT);
@@ -38397,15 +38432,15 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 			   {allowClear:true,
 			    placeholder:'Select Entry Type'});
 
-/*
-	    HU.makeSelectTagPopup(this.jq(ID_TYPE_FIELD),{
-		showCategories:true,
-		icon:true,
-		after:true,
-		single:true,
-		hide:false,
-		label:$(this).attr('data-label')});
-		*/
+	    /*
+	      HU.makeSelectTagPopup(this.jq(ID_TYPE_FIELD),{
+	      showCategories:true,
+	      icon:true,
+	      after:true,
+	      single:true,
+	      hide:false,
+	      label:$(this).attr('data-label')});
+	    */
 
             this.addExtraForm();
 	    this.typesPending=false;
@@ -38456,7 +38491,6 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 	    let onlyShow = null;
 	    let showColumns = this.getShowColumns();
 	    if(Utils.stringDefined(showColumns)) {
-
 		Utils.split(this.getShowColumns(),',',true,true).forEach(c=>{
 		    if(!onlyShow)
 			onlyShow = {};
@@ -38739,7 +38773,7 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
             this.submitSearchForm();
         },
         loadMore: function() {
-            this.getSearchSettings().setMax( parseInt(this.getSearchSettings().getMax())+ DEFAULT_MAX);
+            this.getSearchSettings().setMax( parseInt(this.getSearchSettings().getMax())+ this.getMaxNumberOfEntries());
 	    this.jq(ID_SEARCH_MAX).val(this.getSearchSettings().getMax());
 
             this.submitSearchForm();
@@ -38812,6 +38846,9 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
             });
         },
 
+	getMaxNumberOfEntries:function() {
+	    return this.getMaxEntries();
+	},
         providerChanged: function(initialCall) {
 	    if(this.jq(ID_PROVIDERS).length==0) return;
 	    if(!initialCall && this.jq(ID_ANCESTOR).val) {
@@ -39095,6 +39132,7 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 	    }
 	},
 
+
         entryListChanged: function(entryList) {
 	    let _this = this;
             if (this.multiSearch) {
@@ -39105,14 +39143,14 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 
             if (entries.length == 0) {
 		//                this.getSearchSettings().skip = 0;
-                this.getSearchSettings().setMax(DEFAULT_MAX);
-                let msg = "Nothing found";
+		this.getSearchSettings().setMax(this.getMaxNumberOfEntries());
+                let msg = 'Nothing found';
 		if(this.sizeSpanId) {
 		    jqid(this.sizeSpanId).html('');
 		}
                 if (this.multiSearch) {
                     if (this.multiSearch.count > 0) {
-                        msg = "Nothing found so far. Still searching " + this.multiSearch.count + " repositories";
+                        msg = 'Nothing found so far. Still searching ' + this.multiSearch.count + ' repositories';
                     } else {}
                 }
                 this.getDisplayManager().handleEventEntriesChanged(this, []);
@@ -39139,7 +39177,7 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 		size+=entry.getFilesize();
 	    });
 	    if(this.sizeSpanId) {
-		jqid(this.sizeSpanId).html(size>0?"Size: " +
+		jqid(this.sizeSpanId).html(size>0?'Size: ' +
 					   Utils.formatFileLength(size):'');
 	    }
             let entriesHtml = this.makeEntriesDisplay(entries);
@@ -39159,7 +39197,7 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
             this.addEntrySelect();
             this.getDisplayManager().handleEventEntriesChanged(this, entries);
 	    if(this.galleryId) {
-		HU.createFancyBox(jqid(this.galleryId).find("a.popup_image"),{helpers:{title:{type:'over'}}});
+		HU.createFancyBox(jqid(this.galleryId).find('a.popup_image'),{helpers:{title:{type:'over'}}});
 	    }
 
 
@@ -39195,38 +39233,38 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 			      new RecordField({type: 'string', index: (index++),
 					       id: 'display_html',label: 'Display Html'}),
 			      new RecordField({type: 'string', index: (index++),
-					       id: 'id', label: 'Entry ID'}),			      
+					       id: 'entryid', label: 'Entry ID'}),			      
 			      new RecordField({index: (index++),
 					       id: 'latitude',label: 'Latitude'}),
 			      new RecordField({index: (index++),
 					       id: 'longitude',label: 'Longitude'}),			      			      					     ]
 		let entryType = null;
 		/*
-		if(this.entryTypes && this.entryTypes.length) {
-		    entryType = this.entryTypes[0];
-		    entryType.getColumns().forEach(column=>{
-			fields.push(new RecordField({index: (index++),
-						     id: column.getName(),label: column.getLabel()}));
-		    });
-		}*/
+		  if(this.entryTypes && this.entryTypes.length) {
+		  entryType = this.entryTypes[0];
+		  entryType.getColumns().forEach(column=>{
+		  fields.push(new RecordField({index: (index++),
+		  id: column.getName(),label: column.getLabel()}));
+		  });
+		  }*/
 
 		let records = [];
 		let defaultImage = this.getDefaultImage();
 		if(defaultImage) {
-		    if(!defaultImage.startsWith("http"))
+		    if(!defaultImage.startsWith('http'))
 			defaultImage = RamaddaUtil.getUrl(defaultImage);
 		}
 		let makeData = entries=>{
 		    let records = [];
 		    entries.forEach(entry=>{
-			let tags = this.makeEntryTags(entry,true,"");
+			let tags = this.makeEntryTags(entry,true,'');
 			let displayHtml = entry.displayHtml??entry.getName()
 			let data = [entry.getName(true),
-				    entry.getSnippet()||"",
+				    entry.getSnippet()||'',
 				    entry.getStartDate(),
 				    entry.getCreateDate(),				    
 				    entry.getEntryUrl(),
-				    entry.getImageUrl(true)||defaultImage||"",
+				    entry.getImageUrl(true)||defaultImage||'',
 				    entry.getType().getLabel(),
 				    entry.getIconUrl(),
 				    tags,
@@ -39244,10 +39282,10 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 		    });
 		    return records;
 		};
-		let baseData= new  PointData("pointdata", fields, makeData(entries),null,null);
+		let baseData= new  PointData('pointdata', fields, makeData(entries),null,null);
 		let _this = this;
 		this.myDisplays.forEach(info=> {
-		    let data = info.entries?new  PointData("pointdata", fields, makeData(info.entries)):baseData;
+		    let data = info.entries?new  PointData('pointdata', fields, makeData(info.entries)):baseData;
 		    let dialogListener = (display, dialog)=>{
 			dialog.find(HU.dotClass(CLASS_SEARCH_TAG)).click(function() {
 			    let type = $(this).attr(ATTR_METADATA_TYPE);
@@ -39256,7 +39294,7 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 			    _this.submitSearchForm();
 			});
 		    };
-		    let tooltip = this.getProperty("tooltip")??"${default}";
+		    let tooltip = this.getProperty('tooltip')??'${default}';
 		    let myTextGetter = null;
 		    if(info.type=='map' && entryType && entryType.mapwiki) {
 			myTextGetter = (display, records)=>{
@@ -39271,17 +39309,17 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 			};
 		    }
 		    let pf = (key,dflt) =>{
-//			if(key.startsWith("map.")) console.log(key+'=');
+			//			if(key.startsWith('map.')) console.log(key+'=');
 			return this.getProperty(key,dflt);};
 		    let mapProp = (key,dflt) =>{return pf('map.' + key,dflt);};
-			
+		    
 		    let props = {
 			entries:info.entries,
 			dialogListener: dialogListener,
 			tooltip:tooltip,
 			tooltipClick:tooltip,
 			myTextGetter:myTextGetter,
-			descriptionField:"description",
+			descriptionField:'description',
 			imageWidth:HU.perc(95),
 			blockWidth:HU.px(150),
 			numberOfImages:500,
@@ -39292,47 +39330,51 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 			'recordSelection.share':false,
 
 			displayEntries:false,
-			imageField:"image",
+			imageField:'image',
 			urlField:'url',
 			iconField:'iconUrl',
-			titleField:"name",
-			labelField:"name",
-			labelFields:"name",
+			titleField:'name',
+			labelField:'name',
+			labelFields:'name',
 			showBottomLabel:false,
-			bottomLabelTemplate:"",
-			topLabelTemplate:"${name}",
-			textTemplate:"${description}",
+			bottomLabelTemplate:'',
+			topLabelTemplate:'${name}',
+			textTemplate:'${description}',
 			displayId:info.id,
 			divid:info.id,
 			showMenu:false,
 			showDateMenu:true,
 			theData:data,
-			displayStyle:"",
+			displayStyle:'',
 			loadingMessage:'',
 
-			comment:'***** Map Properties *****',
-			mapHeight:mapProp('height','400'),
-			singlePointZoom:mapProp('singlePointZoom'),
-			centerOnMarkersAfterUpdate:mapProp('centerOnMarkersAfterUpdate',true),
-
-
-			labelTemplate:	mapProp('labelTemplate','${name maxLength=20 maxLengthSuffix=...}'),
-			labelBackground:mapProp('labelBackground', 'rgba(250,250,250,0.75)'),
-			labelStrokeColor:mapProp('labelStrokeColor','#aaa'),				 
-			showLabelsToggle:mapProp('showLabelsToggle',false),
-			labelYOffset:mapProp('labelYOffset',15),
-			showTableOfContents:mapProp('showTableOfContents',true),
-			showTableOfContentsTooltip:mapProp('showTableOfContentsTooltip',false),
-			tocWidth:mapProp('tocWidth',null),
-			iconSize:mapProp('iconSize',16),
-			collisionFixed:mapProp('collisionFixed',true),
-			handleCollisions:mapProp('handleCollisions',false),
-
-			addMapLocationToUrl:false,
-			canMove:true,
-			iconField:'iconUrl',
 		    };
 
+		    if(info.type=='map') {
+			props = $.extend(props,{
+			    mapHeight:mapProp('height','400'),
+			    singlePointZoom:mapProp('singlePointZoom'),
+			    centerOnMarkersAfterUpdate:mapProp('centerOnMarkersAfterUpdate',true),
+			    labelTemplate:	mapProp('labelTemplate','${name maxLength=20 maxLengthSuffix=...}'),
+			    labelBackground:mapProp('labelBackground', 'rgba(250,250,250,0.75)'),
+			    labelStrokeColor:mapProp('labelStrokeColor','#aaa'),				 
+			    showLabelsToggle:mapProp('showLabelsToggle',false),
+			    labelYOffset:mapProp('labelYOffset',15),
+			    showTableOfContents:mapProp('showTableOfContents',true),
+			    showTableOfContentsTooltip:mapProp('showTableOfContentsTooltip',false),
+			    tooltip:
+			    mapProp('tooltip','wiki::heading {{name link=true }}\n{{tabletree message=\"\"}}\n{{information}}'),
+			    collisionTooltip:
+			    mapProp('tooltip','wiki::heading {{name link=true }}\n{{tabletree message=\"\"}}\n{{information}}'),
+			    tocWidth:mapProp('tocWidth',null),
+			    iconSize:mapProp('iconSize',16),
+			    collisionFixed:mapProp('collisionFixed',true),
+			    handleCollisions:mapProp('handleCollisions',false),
+			    addMapLocationToUrl:false,
+			    canMove:true,
+			    iconField:'iconUrl',
+			});
+		    }
 		    info.display =  this.getDisplayManager().createDisplay(info.type,props);
 		});
 	    }
@@ -39350,22 +39392,22 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 		let map = new RepositoryMap(this.mapId);
 		map.initMap(false);
 		this.areaEntries.forEach(entry=>{
-                    let link = HU.tag(TAG_A, [ATTR_TARGET,"_entries",
+                    let link = HU.tag(TAG_A, [ATTR_TARGET,'_entries',
 					      ATTR_HREF, entry.getEntryUrl()], entry.getName());
 		    let text = link;
 		    if(entry.getIsImage()) {
 			text = HU.image(entry.getResourceUrl(),
 					[ATTR_WIDTH, 400,
-					 ATTR_ID, this.getDomId("entry_" + entry.getIdForDom()),
+					 ATTR_ID, this.getDomId('entry_' + entry.getIdForDom()),
 					 ATTR_ENTRYID, entry.getId(),
-					 ATTR_CLASS, "display-entrygallery-entry"
+					 ATTR_CLASS, 'display-entrygallery-entry'
 					]) +HU.br() + link;
 
 
 			
 		    }
 		    //		    map.addMarker:  function(id, location, iconUrl, markerName, text, parentId, size, yoffset, canSelect, attrs) {
-		    map.addMarker('',{x:entry.getLongitude(),y:entry.getLatitude()}, entry.getIconUrl(),"",text,null,16,0,true,{});
+		    map.addMarker('',{x:entry.getLongitude(),y:entry.getLatitude()}, entry.getIconUrl(),'',text,null,16,0,true,{});
 		});
 		map.centerOnMarkersInit(null);
 	    }
@@ -39373,7 +39415,7 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 
 	    this.myDisplays.forEach(info=> {
 		if(info.display) {
-//		    info.display.checkSearchBar();
+		    //		    info.display.checkSearchBar();
 		}
 	    });
 
@@ -39437,7 +39479,7 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
             this.createUI();
 
 
-	    let contents = "";
+	    let contents = '';
 	    if(this.getDoTagSearch()) {
 		let sel = this.getPageSearchSelectors();
 		contents += '<div class=metadata-tags>';
@@ -39528,14 +39570,14 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 			HU.initPageSearch('#' + group.contentsid +' .metadata-tag',null,'Find tags',false,{target:'#'+group.uid,inputSize:'10'});
 		    }
 		});
-		this.find(".metadata-tag").click(function(){
-		    if($(this).hasClass("metadata-tag-selected")) {
-			$(this).removeClass("metadata-tag-selected");
-			$(this).css(CSS_BACKGROUND,$(this).attr('data-background')??"");
+		this.find('.metadata-tag').click(function(){
+		    if($(this).hasClass('metadata-tag-selected')) {
+			$(this).removeClass('metadata-tag-selected');
+			$(this).css(CSS_BACKGROUND,$(this).attr('data-background')??'');
 			let style = $(this).attr('data-style');
 			if(style) $(this).attr(ATTR_STYLE,style);
 		    } else {
-			$(this).addClass("metadata-tag-selected");
+			$(this).addClass('metadata-tag-selected');
 			$(this).css(CSS_BACKGROUND,'');
 		    }
 		    _this.doInlineSearch();
@@ -39560,9 +39602,9 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 		//KEY
 		input.keyup(function(event) {
 		    _this.getSearchSettings().skip =0;
-                    _this.getSearchSettings().setMax(DEFAULT_MAX);
+                    _this.getSearchSettings().setMax(this.getMaxNumberOfEntries());
 		    let val = $(this).val().trim();
-		    if(val=="") {
+		    if(val=='') {
 			_this.clearSearch();
 			return;
 		    }
@@ -39595,7 +39637,7 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 
 
 
-					  
+	    
 
 
 
@@ -39606,8 +39648,8 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 	},
         getDefaultHtml: function() {
 	    let html = this.makeSearchForm();
-	    let style="";
-	    let abs = (this.getProperty("resultsPosition",POSITION_ABSOLUTE)==POSITION_ABSOLUTE);
+	    let style='';
+	    let abs = (this.getProperty('resultsPosition',POSITION_ABSOLUTE)==POSITION_ABSOLUTE);
 	    if(!abs) {
 		if(this.getMaxHeight(400)) {
 		    style+=HU.css(CSS_MAX_HEIGHT,HU.getDimension(this.getMaxHeight(400)));
@@ -39617,10 +39659,10 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 		    style+=HU.css(CSS_MAX_WIDTH,HU.getDimension(this.getMaxWidth(200)));
 		}
 		let entries = HU.div([ATTR_ID,this.domId(ID_ENTRIES),
-				      ATTR_CLASS,"display-simplesearch-entries",
+				      ATTR_CLASS,'display-simplesearch-entries',
 				      ATTR_STYLE,style]);
 		if (this.getShowHeader(true)) {
-		    html+=  HU.div([ATTR_CLASS, "display-entries-results",
+		    html+=  HU.div([ATTR_CLASS, 'display-entries-results',
 				    ATTR_ID, this.getDomId(ID_RESULTS)]);
 		}
 		html+=entries;
@@ -39629,7 +39671,7 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 	},
         makeSearchForm: function() {
             let form = HU.openTag(TAG_FORM, [ATTR_ID, this.getDomId(ID_FORM),
-					     ATTR_ACTION, "#"]);
+					     ATTR_ACTION, '#']);
 	    
 	    let eg = this.getEgText();
 	    let text  = this.getFormText();
@@ -39644,9 +39686,9 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 
 	    let size = HU.getDimension(this.getPropertyInputSize());
 	    let style = size?HU.css(CSS_WIDTH, size):'';
-	    let textField = HU.input("", text, [ATTR_STYLE, style,
+	    let textField = HU.input('', text, [ATTR_STYLE, style,
 						ATTR_PLACEHOLDER, eg,
-						ATTR_CLASS, "display-search-input",
+						ATTR_CLASS, 'display-search-input',
 						ATTR_ID, this.getDomId(ID_TEXT_FIELD)]);
 
 	    form += textField;
@@ -39680,10 +39722,10 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 	makeDialog: function() {
 	    if(this.dialog && (this.dialog.parent()==null ||this.dialog.parent().length==0)) this.dialog = null;
 	    if(!this.dialog) {
-                let header = HU.div([ATTR_CLASS, "display-entries-results",
+                let header = HU.div([ATTR_CLASS, 'display-entries-results',
 				     ATTR_ID, this.getDomId(ID_RESULTS)], SPACE);
-                let entries= HU.div([ATTR_CLASS,"display-entries-entries",
-				     ATTR_ID, this.getDomId(ID_ENTRIES)], "");		
+                let entries= HU.div([ATTR_CLASS,'display-entries-entries',
+				     ATTR_ID, this.getDomId(ID_ENTRIES)], '');		
 		this.dialog = HU.makeDialog({content:header+entries,anchor:this.getContents(),
 					     draggable:true,header:true});
 	    } else {
@@ -39691,7 +39733,7 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 	    }
 	},	    
 	writeEntries: function(msg, entries) {
-	    let abs = this.getProperty("resultsPosition",POSITION_ABSOLUTE)==POSITION_ABSOLUTE;
+	    let abs = this.getProperty('resultsPosition',POSITION_ABSOLUTE)==POSITION_ABSOLUTE;
 	    if(!abs) {
 		this.jq(ID_ENTRIES).html(msg);
 		return;
@@ -39701,14 +39743,14 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 		this.jq(ID_ENTRIES).html(msg);
 		this.setResultsHeader(entries);
 	    } else {
-		this.jq(ID_ENTRIES).html("");
+		this.jq(ID_ENTRIES).html('');
 	    }
 	},
 
 	getPageSearchSelectors:function() {
 	    let top = this.getPageSearchParent() || TAG_BODY;
 	    let parent = $(top);
-	    //Try with "#" id
+	    //Try with '#' id
 	    if(parent.length==0 && this.getPageSearchParent()) {
 		let selector = this.getPageSearchParent();
 		if(selector.startsWith('.')) {
@@ -39719,17 +39761,17 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 	    }
 	    let sel=parent.find(this.getPageSearchSelector());
 	    if(sel.length==0) {
-		console.log(this.type+" could not find page search components:" + this.getPageSearchSelector());
+		console.log(this.type+' could not find page search components:' + this.getPageSearchSelector());
 	    }
 	    return sel;
 
 	},
 	selectTag:function(tag) {
 	    let _this  = this;
-	    let tags = this.find(".metadata-tag");
+	    let tags = this.find('.metadata-tag');
 	    tags.each(function() {
 		if(tag == $(this).attr('metadata-tag')) {
-		    $(this).addClass("metadata-tag-selected");
+		    $(this).addClass('metadata-tag-selected');
 		    _this.doInlineSearch();
 		}
 	    });
@@ -39739,13 +39781,13 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 	    let value;
 	    let selectedTags;
 	    if(this.getDoPageSearch()) {
-		value = (this.jq(ID_TEXT_FIELD).val()||"").trim();
+		value = (this.jq(ID_TEXT_FIELD).val()||'').trim();
 		value  = value.toLowerCase();
-		if(value!="") {
+		if(value!='') {
 		    try {
 			regExp  = new RegExp(value);
 		    } catch(err) {
-			console.log("bad regexp:" + err);
+			console.log('bad regexp:' + err);
 		    }
 		} else {
 		    value = null;
@@ -39753,10 +39795,10 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 	    }
 
 	    if(this.getDoTagSearch()) {
-		let tags = this.find(".metadata-tag-selected");
+		let tags = this.find('.metadata-tag-selected');
 		if(tags.length>0) {
 		    tags.each(function(){
-			let tag = $(this).attr("metadata-tag");
+			let tag = $(this).attr('metadata-tag');
 			if(!selectedTags) selectedTags={};
 			selectedTags[tag] = true;
 		    });
@@ -39776,14 +39818,14 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 		let textOk = true;		
 		if(selectedTags) {
 		    tagOk = false;
-		    let t = $(this).find(".metadata-tag");
+		    let t = $(this).find('.metadata-tag');
 		    t.each(function(){
-			let tag = $(this).attr("metadata-tag");
+			let tag = $(this).attr('metadata-tag');
 			if(selectedTags[tag]) tagOk=true;
 		    });
 		}
 		if(value) {
-		    let values = Utils.split(value,",",true,true);
+		    let values = Utils.split(value,',',true,true);
 		    textOk = false;
 		    let html = Utils.stripTags($(this).html());
 		    let corpus = $(this).attr(ATTR_DATA_CORPUS)??' ';
@@ -39825,8 +39867,8 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 		    $(this).show();
 		});
 	    }
-	    this.writeMessage("");
-	    this.writeEntries("");			
+	    this.writeMessage('');
+	    this.writeEntries('');			
 	    if(this.dialog) {
 		this.dialog.remove();
 		this.dialog = null;
@@ -39843,7 +39885,7 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 	    this.submitSearchForm(auto,callNumber);
 	},
         submitSearchForm: function(auto, callNumber) {
-	    this.writeMessage(this.getWaitImage() + " " +"Searching...");
+	    this.writeMessage(this.getWaitImage() + ' ' +'Searching...');
 	    if(callNumber==null) callNumber = this.callNumber;
             this.haveSearched = true;
             let settings  =this.makeSearchSettings();
@@ -39856,7 +39898,7 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 		} 
 	    };
 	    let fail= (error)=>{
-		this.writeEntries("Error:" + error);
+		this.writeEntries('Error:' + error);
 	    };	    
 	    this.entryList.doSearch(null,success,fail);
 	    if(!auto)
@@ -39874,7 +39916,7 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
                 showMenu: true,
                 fixedEntries: true
             };
-            props.entryList = new EntryList(this.getRamadda(), "", this, false);
+            props.entryList = new EntryList(this.getRamadda(), '', this, false);
             props.entryList.setEntries(entries);
             this.getDisplayManager().createDisplay(DISPLAY_ENTRYLIST, props);
         },
@@ -39884,14 +39926,14 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
         selectEntry: function(entry, selected) {
             let changed = false;
             if (selected) {
-                this.jq("entry_" + entry.getIdForDom()).addClass("ui-selected");
+                this.jq('entry_' + entry.getIdForDom()).addClass('ui-selected');
                 let index = this.selectedEntries.indexOf(entry);
                 if (index < 0) {
                     this.selectedEntries.push(entry);
                     changed = true;
                 }
             } else {
-                this.jq("entry_" + entry.getIdForDom()).removeClass("ui-selected");
+                this.jq('entry_' + entry.getIdForDom()).removeClass('ui-selected');
                 let index = this.selectedEntries.indexOf(entry);
                 if (index >= 0) {
                     this.selectedEntries.splice(index, 1);
@@ -39941,7 +39983,7 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 
             if (entries.length == 0) {
                 this.getSearchSettings().skip = 0;
-                this.getSearchSettings().setMax(DEFAULT_MAX);
+                this.getSearchSettings().setMax(this.getMaxNumberOfEntries());
 		this.handleNoEntries();
                 return;
             }
@@ -39954,31 +39996,31 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
             }
 
 
-	    let html = "";
-	    let inner = "";
+	    let html = '';
+	    let inner = '';
 	    let map = {};
-	    let showParent = this.getProperty("showParent");
+	    let showParent = this.getProperty('showParent');
 	    entries.forEach((entry,idx) =>{
 		map[entry.getId()] = entry;
 		let thumb = entry.getThumbnail();
 		let attrs = [ATTR_TITLE,entry.getName(),
-			     ATTR_CLASS,"display-simplesearch-entry",
+			     ATTR_CLASS,'display-simplesearch-entry',
 			     ATTR_ENTRYID,entry.getId()];
-		if(thumb) attrs.push("thumbnail",thumb);
-		let link = HU.href(this.getRamadda().getEntryUrl(entry),entry.getIconImage() +"  "+ entry.getName());
+		if(thumb) attrs.push('thumbnail',thumb);
+		let link = HU.href(this.getRamadda().getEntryUrl(entry),entry.getIconImage() +'  '+ entry.getName());
 		if(showParent && entry.getParentName()) {
 		    let url = HU.url(RamaddaUtil.getUrl(URL_ENTRY_SHOW),
 				     ARG_ENTRYID,entry.parent);
-		    let plink = HU.href(url, HU.image(entry.parentIcon) +" " + entry.parentName);
+		    let plink = HU.href(url, HU.image(entry.parentIcon) +' ' + entry.parentName);
 		    link = HU.hbox([plink,HU.span([ATTR_STYLE,
-						   HU.css(CSS_MARGIN_RIGHT,HU.px(4),CSS_MARGIN_LEFT,HU.px(4))],"&raquo;"), link]);
+						   HU.css(CSS_MARGIN_RIGHT,HU.px(4),CSS_MARGIN_LEFT,HU.px(4))],'&raquo;'), link]);
 		}
 		inner+=HU.div(attrs, link);
 	    });
-	    //	    inner = HU.div([ATTR_CLASS,"display-simplesearch-entries"],inner);
+	    //	    inner = HU.div([ATTR_CLASS,'display-simplesearch-entries'],inner);
             this.writeEntries(inner, entries);
 	    let _this = this;
-	    this.jq(ID_ENTRIES).find(".display-simplesearch-entry").tooltip({
+	    this.jq(ID_ENTRIES).find('.display-simplesearch-entry').tooltip({
 		show: {
 		    delay: 1000,
 		    duration: 300
@@ -39986,7 +40028,7 @@ function RamaddaSimplesearchDisplay(displayManager, id, properties) {
 		content: function() {
 		    let entry = map[$(this).attr(ATTR_ENTRYID)];
 		    if(!entry) return null;
-		    let thumb = $(this).attr("thumbnail");
+		    let thumb = $(this).attr('thumbnail');
 		    let parent;
 		    let html =entry.getIconImage()+' '+ HU.b(entry.getName());
 		    html+=HU.div([],HU.boldLabel('Type') + entry.getTypeName());
@@ -40036,24 +40078,24 @@ function RamaddaEntrylistDisplay(displayManager, id, properties, theType) {
 
 
 function RamaddaEntrygridDisplay(displayManager, id, properties) {
-    const ID_CONTENTS = "contents";
-    const ID_GRID = "grid";
-    const ID_AXIS_LEFT = "axis_left";
-    const ID_AXIS_BOTTOM = "axis_bottom";
-    const ID_CANVAS = "canvas";
-    const ID_LINKS = "links";
-    const ID_RIGHT = "right";
+    const ID_CONTENTS = 'contents';
+    const ID_GRID = 'grid';
+    const ID_AXIS_LEFT = 'axis_left';
+    const ID_AXIS_BOTTOM = 'axis_bottom';
+    const ID_CANVAS = 'canvas';
+    const ID_LINKS = 'links';
+    const ID_RIGHT = 'right';
 
-    const ID_SETTINGS = "gridsettings";
-    const ID_YAXIS_ASCENDING = "yAxisAscending";
-    const ID_YAXIS_SCALE = "scaleHeight";
-    const ID_XAXIS_ASCENDING = "xAxisAscending";
-    const ID_XAXIS_TYPE = "xAxisType";
-    const ID_YAXIS_TYPE = "yAxisType";
-    const ID_XAXIS_SCALE = "scaleWidth";
-    const ID_SHOW_ICON = "showIcon";
-    const ID_SHOW_NAME = "showName";
-    const ID_COLOR = "boxColor";
+    const ID_SETTINGS = 'gridsettings';
+    const ID_YAXIS_ASCENDING = 'yAxisAscending';
+    const ID_YAXIS_SCALE = 'scaleHeight';
+    const ID_XAXIS_ASCENDING = 'xAxisAscending';
+    const ID_XAXIS_TYPE = 'xAxisType';
+    const ID_YAXIS_TYPE = 'yAxisType';
+    const ID_XAXIS_SCALE = 'scaleWidth';
+    const ID_SHOW_ICON = 'showIcon';
+    const ID_SHOW_NAME = 'showName';
+    const ID_COLOR = 'boxColor';
 
     let myProps = [];
     let SUPER = new RamaddaEntryDisplay(displayManager, id, DISPLAY_ENTRY_GRID, properties);
@@ -40063,35 +40105,35 @@ function RamaddaEntrygridDisplay(displayManager, id, properties) {
             let _this = this;
             this.createUI();
             let html = HU.div([ATTR_ID, this.getDomId(ID_CONTENTS)],
-			      this.getLoadingMessage("Loading entries..."));
+			      this.getLoadingMessage('Loading entries...'));
             this.setContents(html);
             if (!this.entryIds) {
-                _this.jq(ID_CONTENTS).html(this.getLoadingMessage("No entries specified"));
+                _this.jq(ID_CONTENTS).html(this.getLoadingMessage('No entries specified'));
                 return;
             }
             let props = {
                 entries: this.entryIds
             };
             let searchSettings = new EntrySearchSettings(props);
-            let jsonUrl = this.getRamadda().getSearchUrl(searchSettings, OUTPUT_JSON, "BAR");
+            let jsonUrl = this.getRamadda().getSearchUrl(searchSettings, OUTPUT_JSON, 'BAR');
             let myCallback = {
                 entryListChanged: function(list) {
                     _this.entries = list.getEntries();
                     if (_this.entries.length == 0) {
-                        _this.jq(ID_CONTENTS).html(_this.getLoadingMessage("No entries selected"));
+                        _this.jq(ID_CONTENTS).html(_this.getLoadingMessage('No entries selected'));
                         return;
                     }
                     _this.drag = null;
                     _this.jq(ID_CONTENTS).html(_this.makeFramework());
 
                     _this.canvas = jqid(_this.getDomId(ID_CANVAS));
-                    _this.gridPopup = jqid(_this.getDomId(ID_GRID) + " .display-grid-popup");
+                    _this.gridPopup = jqid(_this.getDomId(ID_GRID) + ' .display-grid-popup');
                     let debugMouse = false;
                     let xAxis = _this.jq(ID_AXIS_BOTTOM);
                     let yAxis = _this.jq(ID_AXIS_LEFT);
                     let mousedown = function(evt) {
                         if (debugMouse)
-                            console.log("mouse down");
+                            console.log('mouse down');
                         _this.handledClick = false;
                         _this.drag = {
                             dragging: false,
@@ -40109,17 +40151,17 @@ function RamaddaEntrygridDisplay(displayManager, id, properties) {
                     }
                     let mouseleave = function(evt) {
                         if (debugMouse)
-                            console.log("mouse leave");
+                            console.log('mouse leave');
                         _this.drag = null;
                         _this.handledClick = false;
                     }
                     let mouseup = function(evt) {
                         if (debugMouse)
-                            console.log("mouse up");
+                            console.log('mouse up');
                         if (_this.drag) {
                             if (_this.drag.dragging) {
                                 if (debugMouse)
-                                    console.log("mouse up-was dragging");
+                                    console.log('mouse up-was dragging');
                                 _this.handledClick = true;
                             }
                             _this.drag = null;
@@ -40127,7 +40169,7 @@ function RamaddaEntrygridDisplay(displayManager, id, properties) {
                     }
                     let mousemove = function(evt, doX, doY) {
                         if (debugMouse)
-                            console.log("mouse move");
+                            console.log('mouse move');
                         let drag = _this.drag;
                         if (!drag) return;
                         drag.dragging = true;
@@ -40157,28 +40199,28 @@ function RamaddaEntrygridDisplay(displayManager, id, properties) {
                     let mouseclick = function(evt, doX, doY) {
                         if (_this.handledClick) {
                             if (debugMouse)
-                                console.log("mouse click-other click");
+                                console.log('mouse click-other click');
                             _this.handledClick = false;
                             return;
                         }
                         if (_this.drag && _this.drag.dragging) {
                             if (debugMouse)
-                                console.log("mouse click-was dragging");
+                                console.log('mouse click-was dragging');
                             _this.drag = null;
                             return;
                         }
                         if (debugMouse)
-                            console.log("mouse click");
+                            console.log('mouse click');
                         _this.drag = null;
                         let action;
                         if (evt.metaKey || evt.ctrlKey) {
-                            action = "reset";
+                            action = 'reset';
                         } else {
                             let zoomOut = evt.shiftKey;
                             if (zoomOut)
-                                action = "zoomout";
+                                action = 'zoomout';
                             else
-                                action = "zoomin";
+                                action = 'zoomin';
                         }
                         _this.doZoom(action, doX, doY);
                     };
@@ -40223,21 +40265,21 @@ function RamaddaEntrygridDisplay(displayManager, id, properties) {
                     yAxis.click(mouseclickY);
 
                     let links =
-                        HU.image(icon_zoom, [ATTR_CLASS, "display-grid-action",
-					     ATTR_TITLE, "reset zoom", "action", "reset"]) +
-                        HU.image(icon_zoom_in, [ATTR_CLASS, "display-grid-action",
-						ATTR_TITLE, "zoom in", "action", "zoomin"]) +
-                        HU.image(icon_zoom_out, [ATTR_CLASS, "display-grid-action",
-						 ATTR_TITLE, "zoom out", "action", "zoomout"]);
+                        HU.image(icon_zoom, [ATTR_CLASS, 'display-grid-action',
+					     ATTR_TITLE, 'reset zoom', 'action', 'reset']) +
+                        HU.image(icon_zoom_in, [ATTR_CLASS, 'display-grid-action',
+						ATTR_TITLE, 'zoom in', 'action', 'zoomin']) +
+                        HU.image(icon_zoom_out, [ATTR_CLASS, 'display-grid-action',
+						 ATTR_TITLE, 'zoom out', 'action', 'zoomout']);
                     _this.jq(ID_LINKS).html(links);
-                    jqid(_this.getDomId(ID_GRID) + " .display-grid-action").click(function() {
-                        let action = $(this).attr("action");
+                    jqid(_this.getDomId(ID_GRID) + ' .display-grid-action').click(function() {
+                        let action = $(this).attr('action');
                         _this.doZoom(action);
                     });
 
 
-                    _this.jq(ID_AXIS_LEFT).html("");
-                    _this.jq(ID_AXIS_BOTTOM).html("");
+                    _this.jq(ID_AXIS_LEFT).html('');
+                    _this.jq(ID_AXIS_BOTTOM).html('');
                     _this.makeGrid(_this.entries);
                 }
             };
@@ -40246,63 +40288,63 @@ function RamaddaEntrygridDisplay(displayManager, id, properties) {
         initDialog: function() {
             SUPER.initDialog.call(this);
             let _this = this;
-            let cbx = this.jq(ID_SETTINGS + " :checkbox");
+            let cbx = this.jq(ID_SETTINGS + ' :checkbox');
             cbx.click(function() {
-                _this.setProperty($(this).attr("attr"), HU.isChecked($(this)));
+                _this.setProperty($(this).attr('attr'), HU.isChecked($(this)));
                 _this.makeGrid(_this.entries);
             });
-            let input = this.jq(ID_SETTINGS + " :input");
+            let input = this.jq(ID_SETTINGS + ' :input');
             input.blur(function() {
-                _this.setProperty($(this).attr("attr"), $(this).val());
+                _this.setProperty($(this).attr('attr'), $(this).val());
                 _this.makeGrid(_this.entries);
             });
             input.keypress(function(event) {
                 let keycode = (event.keyCode ? event.keyCode : event.which);
                 if (keycode == 13) {
-                    _this.setProperty($(this).attr("attr"), $(this).val());
+                    _this.setProperty($(this).attr('attr'), $(this).val());
                     _this.makeGrid(_this.entries);
                 }
             });
 
         },
         getDialogContents: function(tabTitles, tabContents) {
-            let height = "600";
-            let html = "";
+            let height = '600';
+            let html = '';
             html += HU.openTag(TAG_DIV, [ATTR_ID, this.getDomId(ID_SETTINGS)]);
             html += HU.formTable();
-            html += HU.formEntry("",
+            html += HU.formEntry('',
 				 HU.checkbox(this.getDomId(ID_SHOW_ICON),
-					     ["attr", ID_SHOW_ICON],
-					     this.getProperty(ID_SHOW_ICON, "true")) + " Show Icon" +
+					     ['attr', ID_SHOW_ICON],
+					     this.getProperty(ID_SHOW_ICON, 'true')) + ' Show Icon' +
 				 SPACE2 +
 				 HU.checkbox(this.getDomId(ID_SHOW_NAME),
-					     ["attr", ID_SHOW_NAME],
-					     this.getProperty(ID_SHOW_NAME, "true")) + " Show Name");
-            html += HU.formEntryLabel("X-Axis",
+					     ['attr', ID_SHOW_NAME],
+					     this.getProperty(ID_SHOW_NAME, 'true')) + ' Show Name');
+            html += HU.formEntryLabel('X-Axis',
 				      HU.checkbox(this.getDomId(ID_XAXIS_ASCENDING),
-						  ["attr", ID_XAXIS_ASCENDING],
-						  this.getXAxisAscending()) + " Ascending" +
+						  ['attr', ID_XAXIS_ASCENDING],
+						  this.getXAxisAscending()) + ' Ascending' +
 				      SPACE2 +
 				      HU.checkbox(this.getDomId(ID_XAXIS_SCALE),
-						  ["attr", ID_XAXIS_SCALE],
-						  this.getXAxisScale()) + " Scale Width");
-            html += HU.formEntryLabel("Y-Axis",
+						  ['attr', ID_XAXIS_SCALE],
+						  this.getXAxisScale()) + ' Scale Width');
+            html += HU.formEntryLabel('Y-Axis',
 				      HU.checkbox(this.getDomId(ID_YAXIS_ASCENDING),
-						  ["attr", ID_YAXIS_ASCENDING],
-						  this.getYAxisAscending()) + " Ascending" +
+						  ['attr', ID_YAXIS_ASCENDING],
+						  this.getYAxisAscending()) + ' Ascending' +
 				      SPACE2 +
 				      HU.checkbox(this.getDomId(ID_YAXIS_SCALE),
-						  ["attr", ID_YAXIS_SCALE],
-						  this.getYAxisScale()) + " Scale Height");
+						  ['attr', ID_YAXIS_SCALE],
+						  this.getYAxisScale()) + ' Scale Height');
 
-            html += HU.formEntryLabel("Box Color",
+            html += HU.formEntryLabel('Box Color',
 				      HU.input(this.getDomId(ID_COLOR),
-					       this.getProperty(ID_COLOR, "lightblue"),
-					       ["attr", ID_COLOR]));
+					       this.getProperty(ID_COLOR, 'lightblue'),
+					       ['attr', ID_COLOR]));
 
             html += HU.formTableClose();
             html += HU.closeTag(TAG_DIV);
-            tabTitles.push("Entry Grid");
+            tabTitles.push('Entry Grid');
             tabContents.push(html);
             SUPER.getDialogContents.call(this, tabTitles, tabContents);
         },
@@ -40310,13 +40352,13 @@ function RamaddaEntrygridDisplay(displayManager, id, properties) {
         doZoom: function(action, doX, doY) {
             if (!Utils.isDefined(doX)) doX = true;
             if (!Utils.isDefined(doY)) doY = true;
-            if (action == "reset") {
+            if (action == 'reset') {
                 this.axis.Y.minDate = null;
                 this.axis.Y.maxDate = null;
                 this.axis.X.minDate = null;
                 this.axis.X.maxDate = null;
             } else {
-                let zoomOut = (action == "zoomout");
+                let zoomOut = (action == 'zoomout');
                 if (doX) {
                     let d1 = this.axis.X.minDate.getTime();
                     let d2 = this.axis.X.maxDate.getTime();
@@ -40338,18 +40380,18 @@ function RamaddaEntrygridDisplay(displayManager, id, properties) {
         },
         initGrid: function(entries) {
             let _this = this;
-            let items = this.canvas.find(".display-grid-entry");
+            let items = this.canvas.find('.display-grid-entry');
             items.click(function(evt) {
                 let index = parseInt($(this).attr(ATTR_INDEX));
                 entry = entries[index];
                 let url = entry.getEntryUrl();
                 if (_this.urlTemplate) {
-                    url = _this.urlTemplate.replace("{url}", url).replace(/{entryid}/g, entry.getId()).replace(/{resource}/g, entry.getResourceUrl());
+                    url = _this.urlTemplate.replace('{url}', url).replace(/{entryid}/g, entry.getId()).replace(/{resource}/g, entry.getResourceUrl());
                 }
 
                 _this.handledClick = true;
                 _this.drag = null;
-                window.open(url, "_entry");
+                window.open(url, '_entry');
                 //                        evt.stopPropagation();
             });
             items.mouseout(function() {
@@ -46630,15 +46672,8 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 		records.forEach(record=>{record.collisionInfo=null;});
 
 		let collisionTooltip = this.getCollisionTooltip('${default}');
-		let collisionTextGetter = collisionTooltip==null?null:(records)=>{
-		    let html = records.length+" records"+ HU.thinLine();
-		    records.forEach(record=>{
-			html+=HU.div([ATTR_STYLE,HU.css(CSS_BORDER_BOTTOM,HU.border(1,COLOR_LIGHT_GRAY))],
-				     this.getRecordHtml(record, null,collisionTooltip));
-		    });
-		    return html;
-		};
-
+		let collisionTextGetter = collisionTooltip==null?null:
+		    this.getTextGetter(null,{tooltip:collisionTooltip});
 
 		let collisionArgs = {
 		    textGetter: collisionTextGetter,
@@ -47366,25 +47401,30 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 	getTextGetter:function(fields,args) {
 	    let opts = {
 		showCount:false,
-		multipleRecordsThreshold:this.getProperty('tooltipMultipleRecordsThreshold',2)
+		multipleRecordsThreshold:this.getProperty('tooltipMultipleRecordsThreshold',2),
+		tooltip: this.getTooltip('${default}'),
+		prefix:null
 	    };
 	    if(args) $.extend(opts,args);
-	    let tooltip = this.getTooltip('${default}');
-	    return  this.textGetter = f=>{
-		if(!Utils.stringDefined(tooltip)) {
+	    return  this.textGetter = (feature)=>{
+		if(!Utils.stringDefined(opts.tooltip)) {
 		    if(debugPopup) console.log("No tooltip");
 		    return null;
 		}
-		let recordInfo = f.recordInfo;
 		let records;
-		if(recordInfo) {
-		    if(this.getProperty('tooltipShowMultipleRecords',true)) {
-			records = recordInfo.recordsAtLocation;
+		if(Array.isArray(feature)) {
+		    records = feature;
+		} else {
+		    let recordInfo = feature.recordInfo;
+		    if(recordInfo) {
+			if(this.getProperty('tooltipShowMultipleRecords',true)) {
+			    records = recordInfo.recordsAtLocation;
+			}
 		    }
-		}
-		if(!records) {
-		    if(f.record) records = [f.record];
-		    else records = f.records;
+		    if(!records) {
+			if(feature.record) records = [feature.record];
+			else records = feature.records;
+		    }
 		}
 
 		if(!records || records.length==0) return null;
@@ -47395,6 +47435,12 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 
 		let showCountHeader = opts.showCount && records.length>=opts.multipleRecordsThreshold;
 		let text ='';
+		if(opts.prefix)text+=opts.prefix;
+		let divider = '';
+		if(records.length>1) {
+		    divider = HU.vspace(HU.em(1))+HU.thinLine()		    +HU.vspace(HU.em(1));
+		    text+=records.length+' records'+ HU.thinLine();
+		}
 		let tooltipTemplate=this.getProperty('tooltipTemplate');
 		let tooltipHeader=this.getProperty('tooltipHeader');		
 		if(tooltipHeader) {
@@ -47406,8 +47452,10 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 		    text+=HU.div([ATTR_CLASS,'display-map-popup-records-header'],label);
 		}
 
+		let returnProps = {}
 		records.forEach((record,idx)=>{
-		    let v = this.getRecordHtml(record, fields, tooltip);
+		    let v = this.getRecordHtml(record, fields, opts.tooltip,
+					       {returnProps:returnProps});
 		    if(tooltipTemplate)v = tooltipTemplate.replace('${value}',v);
 		    else {
 			if(showCountHeader) {
@@ -47415,6 +47463,7 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 			}
 		    }
 		    text +=   v;
+		    text+=divider;
 		});
 		if(debugPopup) console.log("textGetter: getRecordHtml:"  + text);
 		if(text=="") return null;
@@ -47432,7 +47481,21 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 				       ATTR_STYLE,HU.css(CSS_HEIGHT,HU.px(400))]);
 		    tabs.push({label:'Overview Map', contents:div});
 		}
+
+		let callback;
+		if(returnProps.callbacks &&  returnProps.callbacks.length>0) {
+		    callback = ()=>{
+			returnProps.callbacks.forEach(c=>{
+			    c();
+			});
+		    }
+		}
 		if(tabs.length==1) {
+		    if(callback) {
+			text ={
+			    callback: callback,
+			    text:text}
+		    }
 		    return text;
 		}
 
@@ -47450,6 +47513,9 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 		    theMap.initMap(false);
 		}
 		t.init = popupInit;
+		if(callback) {
+		    t.callback = callback;
+		}
 		return t;
 	    };
 	},
