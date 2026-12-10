@@ -5583,6 +5583,7 @@ RepositoryMap.prototype = {
         }
         let markerText;
 
+	let theTextGetter;
 	if(marker.textGetter) {
 	    markerText =marker.textGetter(marker);
 	    if(debugPopup) console.log("\thas textGetter:" + markerText);
@@ -5592,7 +5593,14 @@ RepositoryMap.prototype = {
 	if(!markerText) {
 	    markerText =marker.text;
 	}
+	let callback = null;
+	if(markerText && markerText.callback) {
+	    callback = markerText.callback;
+	}
 
+	if(markerText && markerText.text) {
+	    markerText = markerText.text;
+	}
 
 	if(markerText && markerText.contents) {
 	    if(markerText.init) {
@@ -5625,6 +5633,10 @@ RepositoryMap.prototype = {
 		});
 	} else {
 	    this.showMarkerPopupInner(marker,fromClick, simplePopup,markerText,inputProps);
+	}
+
+	if(callback) {
+	    callback();
 	}
 
 
