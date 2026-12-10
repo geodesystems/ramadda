@@ -727,6 +727,7 @@ var Utils =  {
     debug:false,
     split: function(s,delim,trim,excludeEmpty,dflt) {
         if(!Utils.isDefined(s)) return dflt;
+	s = String(s);
         let l = [];
 	delim = delim??",";
 	//Convert the escaped delims
@@ -1948,7 +1949,9 @@ var Utils =  {
 	for(let i=0;i<arguments.length;i++) {
 	    let v = arguments[i];
             if (!Utils.isDefined(v)) return false;
-            if (v == null || v == "") return false;
+            if (v === null || v === "") {
+		return false;
+	    }
 	}
         return true;
     },
