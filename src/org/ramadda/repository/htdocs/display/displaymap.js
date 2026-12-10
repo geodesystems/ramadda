@@ -4997,15 +4997,8 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 		records.forEach(record=>{record.collisionInfo=null;});
 
 		let collisionTooltip = this.getCollisionTooltip('${default}');
-		let collisionTextGetter = collisionTooltip==null?null:(records)=>{
-		    let html = records.length+" records"+ HU.thinLine();
-		    records.forEach(record=>{
-			html+=HU.div([ATTR_STYLE,HU.css(CSS_BORDER_BOTTOM,HU.border(1,COLOR_LIGHT_GRAY))],
-				     this.getRecordHtml(record, null,collisionTooltip));
-		    });
-		    return html;
-		};
-
+		let collisionTextGetter = collisionTooltip==null?null:
+		    this.getTextGetter(null,{tooltip:collisionTooltip});
 
 		let collisionArgs = {
 		    textGetter: collisionTextGetter,
@@ -5733,25 +5726,30 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 	getTextGetter:function(fields,args) {
 	    let opts = {
 		showCount:false,
-		multipleRecordsThreshold:this.getProperty('tooltipMultipleRecordsThreshold',2)
+		multipleRecordsThreshold:this.getProperty('tooltipMultipleRecordsThreshold',2),
+		tooltip: this.getTooltip('${default}'),
+		prefix:null
 	    };
 	    if(args) $.extend(opts,args);
-	    let tooltip = this.getTooltip('${default}');
-	    return  this.textGetter = f=>{
-		if(!Utils.stringDefined(tooltip)) {
+	    return  this.textGetter = (feature)=>{
+		if(!Utils.stringDefined(opts.tooltip)) {
 		    if(debugPopup) console.log("No tooltip");
 		    return null;
 		}
-		let recordInfo = f.recordInfo;
 		let records;
-		if(recordInfo) {
-		    if(this.getProperty('tooltipShowMultipleRecords',true)) {
-			records = recordInfo.recordsAtLocation;
+		if(Array.isArray(feature)) {
+		    records = feature;
+		} else {
+		    let recordInfo = feature.recordInfo;
+		    if(recordInfo) {
+			if(this.getProperty('tooltipShowMultipleRecords',true)) {
+			    records = recordInfo.recordsAtLocation;
+			}
 		    }
-		}
-		if(!records) {
-		    if(f.record) records = [f.record];
-		    else records = f.records;
+		    if(!records) {
+			if(feature.record) records = [feature.record];
+			else records = feature.records;
+		    }
 		}
 
 		if(!records || records.length==0) return null;
@@ -5762,6 +5760,12 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 
 		let showCountHeader = opts.showCount && records.length>=opts.multipleRecordsThreshold;
 		let text ='';
+		if(opts.prefix)text+=opts.prefix;
+		let divider = '';
+		if(records.length>1) {
+		    divider = HU.vspace(HU.em(1))+HU.thinLine()		    +HU.vspace(HU.em(1));
+		    text+=records.length+' records'+ HU.thinLine();
+		}
 		let tooltipTemplate=this.getProperty('tooltipTemplate');
 		let tooltipHeader=this.getProperty('tooltipHeader');		
 		if(tooltipHeader) {
@@ -5773,8 +5777,10 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 		    text+=HU.div([ATTR_CLASS,'display-map-popup-records-header'],label);
 		}
 
+		let returnProps = {}
 		records.forEach((record,idx)=>{
-		    let v = this.getRecordHtml(record, fields, tooltip);
+		    let v = this.getRecordHtml(record, fields, opts.tooltip,
+					       {returnProps:returnProps});
 		    if(tooltipTemplate)v = tooltipTemplate.replace('${value}',v);
 		    else {
 			if(showCountHeader) {
@@ -5782,6 +5788,7 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 			}
 		    }
 		    text +=   v;
+		    text+=divider;
 		});
 		if(debugPopup) console.log("textGetter: getRecordHtml:"  + text);
 		if(text=="") return null;
@@ -5799,7 +5806,21 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 				       ATTR_STYLE,HU.css(CSS_HEIGHT,HU.px(400))]);
 		    tabs.push({label:'Overview Map', contents:div});
 		}
+
+		let callback;
+		if(returnProps.callbacks &&  returnProps.callbacks.length>0) {
+		    callback = ()=>{
+			returnProps.callbacks.forEach(c=>{
+			    c();
+			});
+		    }
+		}
 		if(tabs.length==1) {
+		    if(callback) {
+			text ={
+			    callback: callback,
+			    text:text}
+		    }
 		    return text;
 		}
 
@@ -5817,6 +5838,9 @@ function RamaddaMapDisplay(displayManager, id, properties) {
 		    theMap.initMap(false);
 		}
 		t.init = popupInit;
+		if(callback) {
+		    t.callback = callback;
+		}
 		return t;
 	    };
 	},
