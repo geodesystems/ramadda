@@ -1216,6 +1216,7 @@ function DisplayThing(argId, argProperties) {
 	},
         getRecordHtml: function(record, fields, template, props, debug) {
 	    props= props??{};
+	    let returnProps  = props.returnProps??{};
 	    if(!props.labelStyle) props.labelStyle=this.getLabelStyle();
 	    fields = this.getFields(fields);
 	    if(!fields) return "";
@@ -1223,11 +1224,40 @@ function DisplayThing(argId, argProperties) {
 	    let link  =  dflt.linkField?record.getValue(dflt.linkField.getIndex()):null;
             let showGeo = this.getTooltipShowGeo();
 	    if(template=="") return "";
-	    if(!Utils.stringDefined(template))
+	    if(!Utils.stringDefined(template)) {
 		template = this.getProperty("recordTemplate");
-
+	    }
+	    
 	    if(Utils.stringDefined(template)) {
-		if(!template.startsWith("${default") && template!="${fields}") {
+		if(template.startsWith('wiki:')) {
+		    let wiki = template.substring('wiki:'.length);
+		    let divId = HU.getUniqueId('entry');
+		    let div = HU.div([ATTR_ID, divId],
+				     HU.center(HU.image(RamaddaUtil.getCdnUrl('/icons/mapprogress.gif'),
+							[ATTR_WIDTH,HU.px(60)])));
+		    if(!returnProps.callbacks) {
+			returnProps.callbacks =[];
+		    }
+		    returnProps.callbacks.push(()=>{
+			let idField  = record.getField('entryid');
+			if(!idField)idField  = record.getField('id');
+			if(!idField) {
+			    jqid(divId).html('No entry ID field available');
+			    return;
+			}
+			let entryId  = idField.getValue(record);
+			wiki = wiki.replace(/\\n/g,'\n');
+			this.wikify(wiki,entryId,
+				    (html)=>{
+					jqid(divId).html(html);
+				    },
+				    (error)=>{
+					jqid(divId).html(error);
+				    });
+
+		    });
+		    return div;
+		} else 	if(!template.startsWith("${default") && template!="${fields}") {
 		    return this.applyRecordTemplate(record,this.getDataValues(record), fields, template, null, null,debug);
 		}
 	    }
@@ -3316,8 +3346,8 @@ function RamaddaDisplay(argDisplayManager, argId, argType, argProperties) {
         hasEntries: function() {
             return this.entries != null && this.entries.length > 0;
         },
-        getWaitImage: function() {
-            return HU.image(RamaddaUtil.getCdnUrl("/icons/progress.gif"));
+        getWaitImage: function(attrs) {
+            return HU.image(RamaddaUtil.getCdnUrl("/icons/progress.gif"),attrs);
         },
 	useDisplayMessage:function() {
 	    return true;
