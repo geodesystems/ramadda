@@ -1047,6 +1047,10 @@ PointRecord.prototype =  {
     getFields: function() {
 	return this.fields;
     },
+    getField:function(id) {
+	if(!this.fields) return null;
+	return this.fields.find(f => f.getId() == id);
+    },
     getValueFromField:function(id) {
 	let value = null;
 	this.fields.every(field=>{
