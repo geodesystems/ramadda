@@ -21,10 +21,10 @@
     <type id="geo_site" name="Geo Site"> 
       <element id="site" name="Site" datatype="enumerationplus" />
     </type>
-    
 
-    <type id="geo_box_number" name="Geo Box Number"> 
-      <element id="number" name="Box Number" datatype="enumerationplus"/>
+    <type id="geo_sample_type" name="Geo Sample Type"> 
+      <element id="sample_type" name="Type" datatype="enumerationplus"
+	       values="file:/org/ramadda/geodata/geo/resources/sampletypes.txt"/>
     </type>
 
 
@@ -33,21 +33,12 @@
 	       values="file:/org/ramadda/geodata/geo/resources/measurements.txt"/>
     </type>
 
-    <type id="geo_stratigraphy" name="Geo Stratigraphy"> 
-      <element id="top" name="Top Unit" datatype="enumerationplus"
-	       values="file:/org/ramadda/geodata/geo/resources/stratigraphy.txt"/>
-      <element id="bottom" name="Bottom Unit" datatype="enumerationplus"
-	       values="file:/org/ramadda/geodata/geo/resources/stratigraphy.txt"/>      
-    </type>    
     
     <type id="geo_technique" name="Geo Technique"> 
       <element id="technique" name="Technique" datatype="enumerationplus"
 	       values="file:/org/ramadda/geodata/geo/resources/techniques.txt"/>      
       />
     </type>
-
-
-
 
     <type id="geo_discipline" name="Geo Discipline"> 
       <element id="discipline" name="Discipline" datatype="enumerationplus"
@@ -62,6 +53,18 @@
     </type>            
 
 
+    <type id="geo_box_number" name="Geo Box Number"> 
+      <element id="number" name="Box Number" datatype="enumerationplus"/>
+    </type>
+
+
+
+    <type id="geo_stratigraphy" name="Geo Stratigraphy"> 
+      <element id="top" name="Top Unit" datatype="enumerationplus"
+	       values="file:/org/ramadda/geodata/geo/resources/stratigraphy.txt"/>
+      <element id="bottom" name="Bottom Unit" datatype="enumerationplus"
+	       values="file:/org/ramadda/geodata/geo/resources/stratigraphy.txt"/>      
+    </type>    
 
 
     <type id="geo_core_annotation" name="Geo Core Annotation"> 
