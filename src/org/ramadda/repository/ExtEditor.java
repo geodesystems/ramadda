@@ -2476,6 +2476,7 @@ public class ExtEditor extends RepositoryManager {
 	for(int i=0;i<50;i++) {
 	    String cname = request.getString("column_name_"+i,"").trim();
 	    if(!Utils.stringDefined(cname)) continue;
+	    if(cname.startsWith("#")) continue;
 	    cname= Utils.makeID(cname);
 	    if(columnCnt++==0) {
 		colSB.append("\n");
