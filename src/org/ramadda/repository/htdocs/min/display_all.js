@@ -1,4 +1,4 @@
-var build_date="RAMADDA build date: Thu Dec 10 07:12:02 MST 2026";
+var build_date="RAMADDA build date: Tue Dec 15 05:51:04 MST 2026";
 
 /**
    Copyright (c) 2008-2025 Geode Systems LLC
@@ -36661,12 +36661,14 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 
 	{label:'Search Results'},
 	{p:'displayTypes',d:'list,display',ex:'"list,images,timeline,map,display,metadata"'},
+	{p:'layout',d:'tabs',ex:'tabs,list'},	
 	{p:'showEntryBreadcrumbs',ex:'false'},
 	{p:'showSnippetInList',ex:'true'},
 
 	{p:'nameStyle',tt:'Css style to apply to the entry name'},
 	{p:'map.tooltip',tt:'Wiki map popup',
-	 ex:'wiki::heading {{name link=true }}\n{{tabletree}}'},
+//	 ex:'wiki::heading {{name link=true }}\n{{tabletree}}'},
+	 ex:'wiki::heading {{name link=true}} {{tabletree}} {{information}}'},
 	{p:'showIcon',tt:'Show the entry icon in the output'},
 	{p:'showThumbnail'},
 	{p:'placeholderImage',ex:'/repository/images/placeholder.png'},
@@ -36896,7 +36898,7 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 		label = this.addToggle(label,widgetId,opts.toggleClose);
 	    } 
 	    let w = Utils.stringDefined(label)?
-		HU.div([ATTR_CLASS,"display-search-label"], label):'';
+		HU.div([ATTR_CLASS,'display-search-label'], label):'';
 	    widget = HU.div([ATTR_CLASS,'display-search-widgets'],	widget);
 	    if(opts.addSimpleToggle) {
 		w  = HU.toggleBlock(HU.b(label),widget);
@@ -36905,20 +36907,20 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 			    ATTR_STYLE,HU.css(CSS_WIDTH,HU.perc(100),
 					      CSS_DISPLAY,opts.toggleClose?DISPLAY_NONE:DISPLAY_INLINE_BLOCK)],widget);
 	    }
-	    return HU.div([ATTR_CLASS,"display-search-block"], w);
+	    return HU.div([ATTR_CLASS,'display-search-block'], w);
 	},
         getFooter: function() {
             return HU.div([ATTR_ID, this.getDomId(ID_FOOTER),
-			   ATTR_CLASS, "display-footer display-search-footer"]);
+			   ATTR_CLASS, 'display-footer display-search-footer']);
         },
         getDefaultHtml: function() {
-            let html = "";
+            let html = '';
             let horizontal = this.isLayoutHorizontal();
             let entriesDivAttrs = [ATTR_ID, this.getDomId(ID_ENTRIES),
-				   ATTR_CLASS, this.getClass("content")];
-            let innerHeight= this.getProperty("innerHeight", null);
-            let entriesStyle = this.getProperty("entriesStyle", "");	    
-	    let style = "";
+				   ATTR_CLASS, this.getClass('content')];
+            let innerHeight= this.getProperty('innerHeight', null);
+            let entriesStyle = this.getProperty('entriesStyle', '');	    
+	    let style = '';
             if (innerHeight == null) {
                 innerHeight = this.getEntriesHeight();
             }
@@ -36928,26 +36930,26 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
             }
 	    style+= entriesStyle;
             entriesDivAttrs.push(ATTR_STYLE,style);	    
-	    let searchBar = HU.div([ATTR_CLASS,horizontal?"display-search-bar":"display-search-bar-vertical",
-				    ATTR_ID, this.domId(ID_SEARCH_BAR)],"");
-            let resultsDiv = "";
+	    let searchBar = HU.div([ATTR_CLASS,horizontal?'display-search-bar':'display-search-bar-vertical',
+				    ATTR_ID, this.domId(ID_SEARCH_BAR)],'');
+            let resultsDiv = '';
             if (this.getShowHeader()) {
-                resultsDiv = HU.div([ATTR_CLASS, "display-entries-results",
+                resultsDiv = HU.div([ATTR_CLASS, 'display-entries-results',
 				     ATTR_ID, this.getDomId(ID_RESULTS)], SPACE);
             }
 	    resultsDiv = HU.leftRightTable(resultsDiv,
-					   HU.div([ATTR_CLASS,"display-search-header",
+					   HU.div([ATTR_CLASS,'display-search-header',
 						   ATTR_ID,this.domId(ID_SEARCH_HEADER)]),
 					   null,null,{valign:POS_BOTTOM});
-	    let toggle = "";
+	    let toggle = '';
 	    if(horizontal &&  this.getShowFormToggle()) {
-		toggle = HU.div([ATTR_TITLE, "Toggle form",
+		toggle = HU.div([ATTR_TITLE, 'Toggle form',
 				 ATTR_ID,this.domId(ID_SEARCH_HIDEFORM),
 				 ATTR_CLASS,CLASS_CLICKABLE,
 				 ATTR_STYLE,HU.css(CSS_POSITION,POSITION_ABSOLUTE,
 						   CSS_LEFT,HU.px(0),
 						   CSS_TOP,HU.px(0))],
-				HU.getIconImage("fas fa-bars"));
+				HU.getIconImage('fas fa-bars'));
 	    }
             let entriesDiv = HU.div([ATTR_STYLE,HU.css(CSS_POSITION,POSITION_RELATIVE)],
 				    toggle +
@@ -36957,7 +36959,7 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 
 	    html += HU.open(TAG_TABLE,[ATTR_WIDTH,HU.perc(100),ATTR_BORDER,0]);
 	    html+=HU.open(TAG_TR,[ATTR_VALIGN,POS_TOP]);
-            let entriesAttrs = [ATTR_CLASS, "col-md-12"];
+            let entriesAttrs = [ATTR_CLASS, 'col-md-12'];
 	    let form = HU.div([ATTR_CLASS,'display-entrylist-form',
 			       ATTR_STYLE,HU.css(CSS_WIDTH,HU.getDimension(this.getFormWidth()),
 						 CSS_MAX_WIDTH,HU.getDimension(this.getFormWidth()),
@@ -36970,13 +36972,13 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
             }
             html += HU.tag(TAG_TD,[], entriesDiv);		    
             html += HU.close(TAG_TR,TAG_TABLE);
-            html += HU.openTag(TAG_DIV, [ATTR_CLASS, "row"]);
-            html += HU.tag(TAG_DIV, [ATTR_CLASS, "col-md-6"], "");
+            html += HU.openTag(TAG_DIV, [ATTR_CLASS, 'row']);
+            html += HU.tag(TAG_DIV, [ATTR_CLASS, 'col-md-6'], '');
             if (this.getShowFooter(true)) {
-		//                html += HU.tag(TAG_DIV, [ATTR_CLASS, "col-md-6"], footer);
+		//                html += HU.tag(TAG_DIV, [ATTR_CLASS, 'col-md-6'], footer);
             }
             html += HU.close(TAG_DIV);
-            html += HU.div([ATTR_CLASS, "display-entry-popup",
+            html += HU.div([ATTR_CLASS, 'display-entry-popup',
 			    ATTR_ID, this.getDomId(ID_DETAILS)], SPACE);
             return html;
         },
@@ -37083,7 +37085,7 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
             await this.getEntry(entryId, e => {
                 entry = e
             });
-            let popupId = "#" + this.getDomId(ID_DETAILS + entryId);
+            let popupId = '#' + this.getDomId(ID_DETAILS + entryId);
             if (this.currentPopupEntry == entry) {
                 this.hideEntryDetails(entryId);
                 return;
@@ -37095,7 +37097,7 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
                 atloc = POS_LEFT_BOTTOM;
             }
             this.currentPopupEntry = entry;
-            if (src == null) src = this.getDomId("entry_" + entry.getIdForDom());
+            if (src == null) src = this.getDomId('entry_' + entry.getIdForDom());
             let closeImage = HU.getIconImage(ICON_CLOSE, []);
             let close = HU.onClick(this.getGet() + ".hideEntryDetails('" + entryId + "');",closeImage);
 
@@ -39036,24 +39038,31 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 		    console.log('unknown display:' + type);
 		}
 	    });
-
+	    let layout= this.getLayout();
 	    if(titles.length==1) 
 		return HU.div([ATTR_CLASS,'display-entrylist-content-border'],contents[0]);
 	    let tabId = HU.getUniqueId('tabs_');
 	    let tabs = HU.open(TAG_DIV,[ATTR_ID,tabId,
 					ATTR_CLASS,'ui-tabs']);
-	    tabs+=HU.open(TAG_UL);
-	    titles.forEach((title,idx)=>{
-		tabs +=HU.tag(TAG_LI,[],HU.href('#' + tabId+'-' + idx,title));
-	    })
-	    tabs+=HU.close(TAG_UL);
-	    this.tabCount = contents.length;
-	    contents.forEach((content,idx)=>{
-		tabs +=HU.div([ATTR_ID,tabId+'-' + idx,
-			       ATTR_CLASS,'ui-tabs-hide'], content);
-	    });
+	    if(layout=='tabs') {
+		this.tabId = tabId;
+		tabs+=HU.open(TAG_UL);
+		titles.forEach((title,idx)=>{
+		    tabs +=HU.tag(TAG_LI,[],HU.href('#' + tabId+'-' + idx,title));
+		})
+		tabs+=HU.close(TAG_UL);
+		this.tabCount = contents.length;
+		contents.forEach((content,idx)=>{
+		    tabs +=HU.div([ATTR_ID,tabId+'-' + idx,
+				   ATTR_CLASS,'ui-tabs-hide'], content);
+		});
+	    } else {
+		titles.forEach((title,idx)=>{
+		    tabs+=HU.h2(title);
+		    tabs+=contents[idx];
+		});
+	    }
 	    tabs +=HU.close(TAG_DIV);
-	    this.tabId = tabId;
 	    return tabs;
         },
 
@@ -39318,6 +39327,7 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 			dialogListener: dialogListener,
 			tooltip:tooltip,
 			tooltipClick:tooltip,
+			filterFields:'name',
 			myTextGetter:myTextGetter,
 			descriptionField:'description',
 			imageWidth:HU.perc(95),
@@ -39363,9 +39373,11 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 			    showTableOfContents:mapProp('showTableOfContents',true),
 			    showTableOfContentsTooltip:mapProp('showTableOfContentsTooltip',false),
 			    tooltip:
-			    mapProp('tooltip','wiki::heading {{name link=true }}\n{{tabletree message=\"\"}}\n{{information}}'),
+			    mapProp('tooltip',
+				    'wiki::heading {{name link=true }}\n{{tabletree message=\"\"}}\n{{information}}'),
 			    collisionTooltip:
-			    mapProp('tooltip','wiki::heading {{name link=true }}\n{{tabletree message=\"\"}}\n{{information}}'),
+			    mapProp('tooltip',
+				    'wiki::heading {{name link=true }}\n{{tabletree message=\"\"}}\n{{information}}'),
 			    tocWidth:mapProp('tocWidth',null),
 			    iconSize:mapProp('iconSize',16),
 			    collisionFixed:mapProp('collisionFixed',true),
