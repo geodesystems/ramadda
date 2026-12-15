@@ -555,6 +555,7 @@ function RamaddaSearcherDisplay(displayManager, id,  type, properties) {
 
 	{label:'Search Results'},
 	{p:'displayTypes',d:'list,display',ex:'"list,images,timeline,map,display,metadata"'},
+	{p:'layout',d:'tabs',ex:'tabs,list'},	
 	{p:'showEntryBreadcrumbs',ex:'false'},
 	{p:'showSnippetInList',ex:'true'},
 
@@ -2931,24 +2932,31 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 		    console.log('unknown display:' + type);
 		}
 	    });
-
+	    let layout= this.getLayout();
 	    if(titles.length==1) 
 		return HU.div([ATTR_CLASS,'display-entrylist-content-border'],contents[0]);
 	    let tabId = HU.getUniqueId('tabs_');
 	    let tabs = HU.open(TAG_DIV,[ATTR_ID,tabId,
 					ATTR_CLASS,'ui-tabs']);
-	    tabs+=HU.open(TAG_UL);
-	    titles.forEach((title,idx)=>{
-		tabs +=HU.tag(TAG_LI,[],HU.href('#' + tabId+'-' + idx,title));
-	    })
-	    tabs+=HU.close(TAG_UL);
-	    this.tabCount = contents.length;
-	    contents.forEach((content,idx)=>{
-		tabs +=HU.div([ATTR_ID,tabId+'-' + idx,
-			       ATTR_CLASS,'ui-tabs-hide'], content);
-	    });
+	    if(layout=='tabs') {
+		this.tabId = tabId;
+		tabs+=HU.open(TAG_UL);
+		titles.forEach((title,idx)=>{
+		    tabs +=HU.tag(TAG_LI,[],HU.href('#' + tabId+'-' + idx,title));
+		})
+		tabs+=HU.close(TAG_UL);
+		this.tabCount = contents.length;
+		contents.forEach((content,idx)=>{
+		    tabs +=HU.div([ATTR_ID,tabId+'-' + idx,
+				   ATTR_CLASS,'ui-tabs-hide'], content);
+		});
+	    } else {
+		titles.forEach((title,idx)=>{
+		    tabs+=HU.h2(title);
+		    tabs+=contents[idx];
+		});
+	    }
 	    tabs +=HU.close(TAG_DIV);
-	    this.tabId = tabId;
 	    return tabs;
         },
 
@@ -3213,6 +3221,7 @@ function RamaddaSearchDisplay(displayManager, id, properties, theType) {
 			dialogListener: dialogListener,
 			tooltip:tooltip,
 			tooltipClick:tooltip,
+			filterFields:'name',
 			myTextGetter:myTextGetter,
 			descriptionField:'description',
 			imageWidth:HU.perc(95),
