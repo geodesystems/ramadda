@@ -846,6 +846,9 @@ public class PatternHarvester extends Harvester /*implements EntryInitializer*/ 
             doPause();
             status = new StringBuffer();
         }
+	if(newEntryCnt>0) {
+	    getEntryManager().clearCache();
+	}
         logHarvesterInfo("***********  Done running **************");
     }
 
@@ -1406,8 +1409,12 @@ public class PatternHarvester extends Harvester /*implements EntryInitializer*/ 
                     }
                 }
 
-
 		boolean isTopGroup =     getBaseGroup().equals(parentGroup);
+                if (group == null) {
+		    group = getEntryManager().findEntryFromTypes(request, parentGroup,name,
+								 getEntryManager().getTypePatterns(folderPatterns));
+		}
+
                 if (group == null) {
 		    boolean lastDir = i==dirToks.size()-1;
 		    String theGroupType = null;
