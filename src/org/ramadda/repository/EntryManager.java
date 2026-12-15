@@ -8168,7 +8168,6 @@ public class EntryManager extends RepositoryManager {
                                boolean isNew, TypeHandler.NewType newType,
 			       boolean callCheckModified)
 	throws Exception {
-
 	if(request==null) request=getRepository().getAdminRequest();
         if (entries.size() == 0) {
             return;
@@ -9629,7 +9628,6 @@ public class EntryManager extends RepositoryManager {
                                    EntryInitializer initializer)
 	throws Exception {
 	boolean debug = false;
-	//	debug=true;
 	if(debug)
 	    System.err.println("findEntryFromName: " +
 			       "base entry:" + baseEntry +
@@ -9681,8 +9679,6 @@ public class EntryManager extends RepositoryManager {
             lastGroupType = TypeHandler.TYPE_GROUP;
         }
         String groupType = TypeHandler.TYPE_GROUP;
-
-
         for (int i = 0; i < toks.size(); i++) {
             boolean      lastOne   = (i == toks.size() - 1);
             String       childName = Entry.decodeName(toks.get(i));
@@ -9695,21 +9691,28 @@ public class EntryManager extends RepositoryManager {
 					      getDatabaseManager().select(
 									  Tables.ENTRIES.COLUMNS,
 									  Tables.ENTRIES.NAME, clauses));
+	    Entry parentEntry = currentEntry;
             if (entries.size() > 0) {
                 currentEntry = entries.get(0);
             } else {
                 if ( !createIfNeeded) {
                     return null;
                 }
-		String theGroupType = null;
-		TypeHandler groupTypeHandler=findTypeFromPatterns(folderPatterns,childName);
-		if(groupTypeHandler!=null) theGroupType = groupTypeHandler.getType();
-		if(theGroupType==null) {
-		    theGroupType = (lastOne  ? lastGroupType : groupType);
-		}
+		//try based on any entry.column matches
+		currentEntry = findEntryFromTypes(request, parentEntry,childName,
+						  getTypePatterns(folderPatterns));
+		if(currentEntry==null) {
+		    String theGroupType = null;
+		    TypeHandler groupTypeHandler=findTypeFromPatterns(folderPatterns,childName);
+		    if(groupTypeHandler!=null) theGroupType = groupTypeHandler.getType();
+		    if(theGroupType==null) {
+			theGroupType = (lastOne  ? lastGroupType : groupType);
+		    }
 
-                currentEntry = makeNewGroup(request,currentEntry, childName, request.getUser(),
-                                            null, theGroupType, initializer);
+		    currentEntry = makeNewGroup(request,parentEntry,
+						childName, request.getUser(),
+						null, theGroupType, initializer);
+		}
             }
 
 	    if(debug)   System.err.println("\tcurrentEntry:"+ currentEntry);
@@ -10520,13 +10523,50 @@ public class EntryManager extends RepositoryManager {
     }
 
     public static class PatternType {
-	PatternHolder pattern;
-	TypeHandler type;
-	public PatternType(PatternHolder pattern, TypeHandler type) {
+	public PatternHolder pattern;
+	public TypeHandler type;
+	public String column;
+	public PatternType(PatternHolder pattern, TypeHandler type,String column) {
 	    this.pattern = pattern;
 	    this.type =type;
+	    this.column = column;
 	}
     }
+
+    public Entry findEntryFromTypes(Request request,
+				    Entry parentGroup,String name,
+				    List<EntryManager.PatternType> typePatterns) throws Exception {
+	if(typePatterns==null) return null;
+	//	System.err.println("findEntryFromTypes parent:"+ parentGroup +" name:"  + name);
+	Entry group = null;
+	for(EntryManager.PatternType patternType:typePatterns) {
+	    if(group!=null) break;
+	    if(!stringDefined(patternType.column)) continue;
+	    for(Entry child:getEntryManager().getChildren(request, parentGroup)) {
+		if(!child.getTypeHandler().isType(patternType.type)) {
+		    System.err.println("\tnot type:" + child);
+		    continue;
+		}
+		String columnValue = child.getStringValue(request, patternType.column,null);
+		if(stringDefined(columnValue)) {
+		    /*
+		    System.err.println("\tentry:" + child+
+				       " column:" + patternType.column +
+				       " value:" + columnValue +
+				       " pattern:" + patternType.pattern +
+				       " parent:" + parentGroup);*/
+		    
+		    if(patternType.pattern.matches(columnValue) || Misc.equals(name,columnValue)) {
+			group = child;
+			break;
+		    }
+		}
+	    }
+	}
+	return group;
+    }			
+
+
 
     public List<PatternType> getTypePatterns(String typePatterns) throws Exception {
 	if(!Utils.stringDefined(typePatterns)) return null;
@@ -10534,9 +10574,17 @@ public class EntryManager extends RepositoryManager {
 	for(String line:Utils.split(typePatterns,"\n",true,true)) {
 	    List<String> toks = Utils.splitUpTo(line,":",2);
 	    if(toks.size()!=2)  continue;
-	    TypeHandler typeHandler = getRepository().getTypeHandler(toks.get(0));
+	    String type  = toks.get(0);
+	    String column=null;
+	    //type_geo_project.project_id:GIDA
+	    int dotIdx = type.indexOf(".");
+	    if(dotIdx>=0) {
+		column = type.substring(dotIdx+1).trim();
+		type = type.substring(0,dotIdx).trim();
+	    }
+	    TypeHandler typeHandler = getRepository().getTypeHandler(type);
 	    if(typeHandler!=null) {
-		p.add(new PatternType(new PatternHolder(toks.get(1)), typeHandler));
+		p.add(new PatternType(new PatternHolder(toks.get(1)), typeHandler,column));
 	    }
 	}
 	return p;
