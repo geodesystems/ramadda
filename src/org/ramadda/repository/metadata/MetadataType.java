@@ -1210,6 +1210,19 @@ public class MetadataType extends MetadataTypeBase implements Comparable {
 	    }
 	}
 
+	@Override
+	public String toString() {
+	    return "checker:" + onlyTypes;
+	}
+
+	public boolean hasOnlyTypes() {
+	    return onlyTypes!=null && onlyTypes.size()>0;
+	}
+
+	public List<String> getOnlyTypes() {
+	    return onlyTypes;
+	}
+	
 	private List<String> add(List<String> l,String t) {
 	    if(l==null) l=new ArrayList<String>();
 	    l.add(t);
