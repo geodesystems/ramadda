@@ -85,6 +85,7 @@ import java.util.Enumeration;
 import java.util.GregorianCalendar;
 import java.util.HashSet;
 import java.util.Hashtable;
+import java.util.Iterator;
 import java.util.List;
 
 import java.util.TimeZone;
@@ -2574,6 +2575,31 @@ public class TypeHandler extends RepositoryManager {
 
     public void applyContents(Request request, Appendable buff, List<NamedBuffer> contents)
 	throws Exception {
+	String displayGroups = getTypeProperty("html.groups",null);
+	if(displayGroups!=null) {
+	    List<NamedBuffer> sortedContents = new ArrayList<NamedBuffer>();
+	    List<NamedBuffer> remaining = new ArrayList<>(contents);
+	    for(String group: Utils.split(displayGroups,",",true,true)) {
+		Iterator<NamedBuffer> iter = remaining.iterator();
+		while (iter.hasNext()) {
+		    NamedBuffer namedBuff = iter.next();
+		    boolean doNot = group.startsWith("!");
+		    if(doNot) group = group.substring(1);
+		    if (namedBuff.getName().equals(group)||
+			namedBuff.getName().matches(group)) {
+			if(!doNot) {
+			    sortedContents.add(namedBuff);
+			}
+			iter.remove();
+		    }
+		}
+	    }
+	    sortedContents.addAll(remaining);
+	    contents =sortedContents;
+	    
+	}
+
+
 	if(getTypeProperty("html.tabs",false) && contents.size()>1) {
 	    List<NamedBuffer> nonEmptyContents = new ArrayList<NamedBuffer>();
 	    for(NamedBuffer namedBuffer:contents) {
@@ -2600,6 +2626,9 @@ public class TypeHandler extends RepositoryManager {
 
 	for(NamedBuffer namedBuffer:contents) {
 	    String title   = namedBuffer.getName();
+	    if(namedBuffer.getBuffer().length()==0) {
+		continue;
+	    }
 	    Column column = (Column) namedBuffer.getProperty("column");
 	    boolean showToggle = Misc.equals(namedBuffer.getProperty("showtoggle","false"),"true");
 	    boolean toggleOpen = Misc.equals(namedBuffer.getProperty("toggleopen","true"),"true");	    
