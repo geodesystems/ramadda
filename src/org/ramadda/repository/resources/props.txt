@@ -85,6 +85,7 @@ date.nullok=true
 #The label to use 
 html.mainlabel=Information
 #Show the entry property groups as tabs
+html.groups=comma separated list of column group names or patterns
 html.tabs=true
 html.date.show=false
 html.changedate.show=false
