@@ -14,7 +14,7 @@ childtypes="type_map_folder,type_display_children,type_geo_core_images"
 >
 
 <!-- Columns-->
-<column  name="hole"  label="Hole"  type="string"  cansearch="true" group="Hole" property.showtoggle="true" />
+<column  name="hole"  label="Hole"  type="string"  cansearch="true" group="Hole" skipproperty.showtoggle="true" />
 <column  name="hole_id"  label="Hole Id"  type="string"  cansearch="true" />
 <column  name="platform"  label="Platform"  type="enumerationplus"  cansearch="true" property.showtoggle="true"  group="Drilling Platform" />
 <column  name="platform_name"  label="Platform Name"  type="string"  cansearch="true" />
@@ -32,6 +32,10 @@ childtypes="type_map_folder,type_display_children,type_geo_core_images"
 <property  name="date.nullok"  value="true" />
 <property  name="form.resource.show"  value="false" />
 <property  name="form.time.show"  value="false" />
+<property  name="html.groups"  value="Hole" />
+<property  name="html.changedate.show"  value="false" />
+<property  name="html.createdate.show"  value="false" />
+<property  name="html.owner.show"  value="false" />
 
 <!-- Wiki text-->
 <wiki><![CDATA[
@@ -53,7 +57,7 @@ childtypes="type_map_folder,type_display_children,type_geo_core_images"
 -if
 +if  haschildren=false
 :heading Information
-{{information details=true}}
+{{information details=true showBase=false showAttachments=false showMetadata=false}}
 -if
 -col
 +col-4
@@ -62,9 +66,9 @@ childtypes="type_map_folder,type_display_children,type_geo_core_images"
 message="" width="80%"  useThumbnail="true" }}
 :vspace 1em
 {{mapentry hideIfNoLocations=true width="100%" height="200px" singlePointZoom="15"}}
-:vspace 1em
-{{properties message="" inherited="true" metadata.types="content.license" includeTitle=false}}
 -center
+:vspace 1em
+{{macro name=geo_metadata}}
 -col
 -row
 +if  haschildren=true 
