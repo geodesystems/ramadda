@@ -169,6 +169,7 @@ var CreateType  = {
             let formData = $(this).serializeArray().filter(field=>{
 //		let ok  =  _this.canSaveInput(field.name) && field.value!='';
 		let ok  =  _this.canSaveInput(field.name);
+		if(!Utils.stringDefined(field.value)) return false;
 		return ok;
 	    }).map(field=>{
 		field.n = field.name;
