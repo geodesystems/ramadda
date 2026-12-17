@@ -516,7 +516,8 @@ public class HtmlOutputHandler extends OutputHandler {
         int toggleLimit        = Utils.getProperty(props,"propertyToggleLimit",100);
         boolean oneLine       = Utils.getProperty(props,"oneLine",false);
         boolean              tags   = request.get("tags", false);
-        List<Metadata> metadataList = getMetadataManager().findMetadata(request,entry,(String)null,inherited);
+        List<Metadata> metadataList =
+	    getMetadataManager().findMetadata(request,entry,(String)null,inherited);
         if (metadataList.size() == 0) {
             return result;
         }
@@ -530,23 +531,59 @@ public class HtmlOutputHandler extends OutputHandler {
         boolean canEdit = getAccessManager().canDoEdit(request, entry);
 
         boolean smallDisplay = request.getString(ARG_DISPLAY,
-                                   "").equals(DISPLAY_SMALL);
+                                  "").equals(DISPLAY_SMALL);
         boolean                    didone  = false;
         Hashtable<String, Boolean> typeRow = new Hashtable<String, Boolean>();
 
+	System.err.println("checker:"  + checker);
+	//check for sorting
+	if(checker!=null && checker.hasOnlyTypes()) {
+	    List<Metadata> tmp = new ArrayList<Metadata>();
+	    Hashtable<String,List<Metadata>> typeMap = new Hashtable<String,List<Metadata>>();
+	    for (Metadata metadata : metadataList) {
+		List<Metadata> list = typeMap.get(metadata.getType());
+		if(list==null) {
+		    //		    System.err.println(">>>>> " + metadata.getType());
+		    typeMap.put(metadata.getType(),
+				list = new ArrayList<Metadata>());
+		}		    
+		list.add(metadata);
+	    }
+	    
+	    for(String okType: checker.getOnlyTypes()) {
+		List<Metadata> list = typeMap.get(okType);
+		if(list!=null) {
+		    //		    System.err.println("type:" + okType +" matched:"  +list);
+		    tmp.addAll(list);
+		    typeMap.remove(okType);
+		}
+	    }
+	    for(List<Metadata> list:typeMap.values()) {
+		tmp.addAll(list);
+	    }
+	    metadataList=tmp;
+	}
+
+
         for (Metadata metadata : metadataList) {
-            MetadataType type = getRepository().getMetadataManager().findType(
-                                    metadata.getType());
+            MetadataType type =
+		getRepository().getMetadataManager().findType(
+							      metadata.getType());
             if (type == null) {
                 continue;
             }
-	    if(checker!=null && !checker.typeOk(type)) {
-		continue;
-	    }
 
 	    if(!type.getCanDisplay()) {
 		continue;
 	    }
+
+	    if(checker!=null && !checker.typeOk(type)) {
+		continue;
+	    }
+
+	    //	    System.err.println("\t" + metadata.getType()+" group:" + type.getDisplayGroup()+
+	    //			       " priority:" + type.getPriority());
+			       
 
             MetadataHandler metadataHandler = type.getHandler();
             String[] html = metadataHandler.getHtml(request, entry, metadata);
