@@ -535,7 +535,7 @@ public class HtmlOutputHandler extends OutputHandler {
         boolean                    didone  = false;
         Hashtable<String, Boolean> typeRow = new Hashtable<String, Boolean>();
 
-	System.err.println("checker:"  + checker);
+	//	System.err.println("checker:"  + checker);
 	//check for sorting
 	if(checker!=null && checker.hasOnlyTypes()) {
 	    List<Metadata> tmp = new ArrayList<Metadata>();
